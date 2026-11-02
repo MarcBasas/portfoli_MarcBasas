@@ -104,13 +104,7 @@ const Footer = () => {
               >
                 marcbasasdev@gmail.com <br />
               </a>
-              <a
-                href="tel:"
-                itemProp="telephone"
-              >
-                 <br />
-              </a>
-            <a 
+            <a
                 href="https://github.com/MarcBasas"
                 itemProp="GitHub"
                 target="_blank"
