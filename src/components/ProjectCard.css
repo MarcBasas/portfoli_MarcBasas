@@ -16,6 +16,10 @@
   position: relative;
 }
 
+.project-image-container picture {
+  display: contents;
+}
+
 .project-image {
   width: 100%;
   height: 100%;

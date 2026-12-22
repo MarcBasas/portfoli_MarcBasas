@@ -219,7 +219,7 @@ const Landing = () => {
             <ProjectCard
               key={`mobile-${index}`}
               data={project}
-              aria-label={`Proyecto: ${project.title}`}
+              isPriority={project === mobileProjects[0]}
               translate="no"
             />
           ))}
@@ -240,7 +240,7 @@ const Landing = () => {
               <ProjectCard 
                 key={`web-${index}`} 
                 data={project}
-                aria-label={`Proyecto web: ${project.title}`}
+                isPriority={project === webProjects[0]}
               />
             ))}
           </div>
@@ -255,7 +255,7 @@ const Landing = () => {
               <ProjectCard 
                 key={`game-${index}`} 
                 data={project}
-                aria-label={`Proyecto de videojuego: ${project.title}`}
+                isPriority={project === gameProjects[0]}
               />
             ))}
           </div>
