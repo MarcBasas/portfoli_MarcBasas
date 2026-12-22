@@ -15,13 +15,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
     
-    <!-- Optimización de fuentes: preconnect para mejorar rendimiento -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <!-- Fuentes externas con display=swap para evitar bloqueo del renderizado -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Arimo:wght@400;500;700;800&display=swap" rel="stylesheet">
-    
+    <!-- Fuentes propias (src/styles/fonts.css): precargar las que usa toda la web -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/arimo-latin.woff2" as="font" type="font/woff2" crossorigin>
+
     <!-- Título por defecto. El resto de metadatos los define cada página con Helmet:
          si se repiten aquí, todas las páginas tendrían la descripción de la portada -->
     <title>Marc Basas - Web Developer & Game Developer in Barcelona</title>
@@ -36,16 +33,12 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Marc Basas",
-  "jobTitle": "Freelance Web Developer",
-  "description": "Freelance web developer in Barcelona specializing in frontend and fullstack development",
+  "jobTitle": "Web Developer",
+  "description": "Web developer in Barcelona specializing in frontend and fullstack development",
   "url": "https://www.marcbasas.com",
   "sameAs": [
     "https://github.com/MarcBasas"
   ],
-  "worksFor": {
-    "@type": "Organization",
-    "name": "Freelance"
-  },
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Barcelona",
@@ -57,6 +50,8 @@
     "Frontend Development",
     "Fullstack Development",
     "React",
+    "Next.js",
+    "TypeScript",
     "JavaScript",
     "HTML",
     "CSS",
@@ -64,63 +59,8 @@
   ]
 }
 </script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "name": "Marc Basas - Freelance Web Developer",
-  "description": "Web development services, frontend and fullstack, in Barcelona",
-  "url": "https://www.marcbasas.com",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Barcelona",
-    "addressRegion": "Catalonia", 
-    "addressCountry": "ES"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": "41.3851",
-    "longitude": "2.1734"
-  },
-  "serviceArea": {
-    "@type": "Place",
-    "name": "Barcelona and surroundings"
-  },
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "Web Development Services",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Frontend Web Development",
-          "description": "Modern, responsive web interfaces"
-        }
-      },
-      {
-        "@type": "Offer", 
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Fullstack Web Development",
-          "description": "Complete web applications, frontend and backend"
-        }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service", 
-          "name": "Custom Web Applications",
-          "description": "Custom web applications for businesses"
-        }
-      }
-    ]
-  }
-}
-</script>
-    <script type="module" crossorigin src="/assets/index-BaX4mi6w.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-rSkeYmvf.css">
+    <script type="module" crossorigin src="/assets/index-JFLAsmo1.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-nGbAK5qP.css">
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
   </head>
 
