@@ -90,7 +90,7 @@ ${htmlContent}
               ref={iframeRef}
               key={previewKey}
               className={`preview-frame mobile-view`}
-              title="Vista previa"
+              title="Preview"
               style={{ pointerEvents: "auto" }}
             ></iframe>
           </div>

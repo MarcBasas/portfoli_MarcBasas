@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 const NotFoundPage = () => (
   <>
   <Helmet>
+    <title>404 - Page not found | Marc Basas</title>
     <meta name="robots" content="noindex, nofollow" />
   </Helmet>
   <div className="notfound-container">

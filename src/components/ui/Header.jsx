@@ -36,9 +36,15 @@ const Header = () => {
       }
     };
 
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setShowProjects(false);
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [showProjects]);
 
@@ -80,7 +86,7 @@ const Header = () => {
             className="header__link"
             onClick={closeContact}
             aria-label="Go to About page - Marc Basas Portfolio"
-            aria-current={location.pathname === "/about" ? "page" : undefined}
+            aria-current={location.pathname.startsWith("/about") ? "page" : undefined}
             itemProp="url"
           >
             <span itemProp="name" translate="no">ABOUT</span>

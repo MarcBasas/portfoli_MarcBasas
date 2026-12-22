@@ -16,7 +16,7 @@ const LiveEditor = ({ project }) => {
     // Verificar múltiples indicadores de que estamos en el cliente
     if (typeof window !== 'undefined' && 
         typeof document !== 'undefined' && 
-        !window.navigator.userAgent.includes('Chrome-Lighthouse')) {
+        !window.navigator.userAgent.includes('ReactSnap')) {
       setIsClient(true);
     }
   }, []);
@@ -67,7 +67,7 @@ const LiveEditor = ({ project }) => {
         border: '1px solid #ddd',
         borderRadius: '8px'
       }}>
-        <p>No hay demo disponible para este proyecto.</p>
+        <p>No demo available for this project.</p>
       </div>
     );
   }

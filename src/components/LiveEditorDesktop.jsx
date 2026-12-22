@@ -4,6 +4,7 @@ import { EditorState } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { javascript } from "@codemirror/lang-javascript";
+import { Monitor, Smartphone } from "lucide-react";
 import "./LiveEditor.css";
 
 const EDITOR_TABS = ["html", "css", "js"];
@@ -37,20 +38,22 @@ const EditorTopBar = ({ activeTab, setActiveTab, onOpenInNewTab, viewMode, setVi
         <button
           className={`view-button ${viewMode === 'desktop' ? 'active' : ''}`}
           onClick={() => setViewMode('desktop')}
-          title="Vista de escritorio"
+          title="Desktop view"
+          aria-label="Desktop view"
         >
-          <span className="material-icons">desktop_windows</span>
+          <Monitor size="1em" aria-hidden="true" />
         </button>
         <button
           className={`view-button ${viewMode === 'mobile' ? 'active' : ''}`}
           onClick={() => setViewMode('mobile')}
-          title="Vista móvil"
+          title="Mobile view"
+          aria-label="Mobile view"
         >
-          <span className="material-icons">phone_iphone</span>
+          <Smartphone size="1em" aria-hidden="true" />
         </button>
       </div>
       <button onClick={onOpenInNewTab} className="external-button">
-        Abrir en nueva pestaña
+        Open in new tab
       </button>
     </div>
   </div>
@@ -275,7 +278,7 @@ const LiveEditorDesktop = ({ project }) => {
             <iframe
               ref={iframeRef}
               className={`preview-frame ${viewMode}-view`}
-              title="Vista previa"
+              title="Preview"
               style={{ pointerEvents: isDragging ? 'none' : 'auto' }}
             ></iframe>
           </div>

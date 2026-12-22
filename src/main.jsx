@@ -1,6 +1,6 @@
-import React from "react";
+import { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ProjectsProvider } from "./contexts/ProjectsContext";
 
@@ -10,17 +10,27 @@ import Layout from "./components/ui/Layout";
 import Landing from "./pages/Landing";
 import ProjectPage from "./pages/ProjectPage";
 import About from "./pages/About";
-import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
+
+// Solo se descarga al entrar en el panel
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+
+// Los enlaces antiguos (/#/about) y /index.html pasan a su URL actual
+const { hash, pathname } = window.location;
+if (hash.startsWith("#/")) {
+  window.history.replaceState(null, "", hash.replace(/^#\/+/, "/"));
+} else if (pathname === "/index.html") {
+  window.history.replaceState(null, "", "/");
+}
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <HelmetProvider>
     <ProjectsProvider>
-      <HashRouter>
+      <BrowserRouter>
         <ScrollToTop />
         <Routes>
           {/* Ruta independiente para el panel de administración */}
-          <Route path="/Admin1997" element={<AdminPage />} />
+          <Route path="/Admin1997" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
           
           {/* Rutas con layout normal */}
           <Route element={<Layout />}>
@@ -30,7 +40,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
-      </HashRouter>
+      </BrowserRouter>
     </ProjectsProvider>
   </HelmetProvider>
 );

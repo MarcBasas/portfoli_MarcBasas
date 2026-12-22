@@ -25,7 +25,7 @@ const ProjectCard = ({ data }) => {
         <div className="overlay" />
       </div>
       <div className="project-text">
-        <h3 itemProp="name">{title}</h3>
+        <h2 itemProp="name">{title}</h2>
         <meta itemProp="description" content={description} />
       </div>
     </Link>

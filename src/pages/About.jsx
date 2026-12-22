@@ -23,6 +23,7 @@ const About = () => {
         {/* Open Graph*/}
         <meta property="og:title" content="About | Marc Basas - Web Developer & Game Developer Barcelona" />
         <meta property="og:description" content="Conoce la experiencia y formación de Marc Basas, programador web autónomo en Barcelona. Especializado en desarrollo frontend y fullstack, con servicios de programación para empresas." />
+        <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com/about" />
         <meta property="og:site_name" content="Marc Basas - Programador Web Autónomo Barcelona" />
@@ -38,9 +39,9 @@ const About = () => {
         <link rel="canonical" href="https://www.marcbasas.com/about/" />
       </Helmet>
 
-      <main 
+      <div 
         className={`about-page${isMobile ? ' about-page--mobile' : ''}`}
-        role="main"
+        role="region"
         aria-label="About Marc Basas - Professional Background and Experience - Web Developer Portfolio"
         itemScope
         itemType="https://schema.org/AboutPage"
@@ -120,7 +121,7 @@ const About = () => {
             itemProp="image"
           />
         </div>
-      </main>
+      </div>
     </>
   );
 };

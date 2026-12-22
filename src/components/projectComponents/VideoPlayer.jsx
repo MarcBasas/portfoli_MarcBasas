@@ -9,7 +9,7 @@ import './VideoPlayer.css';
  * @param {string} poster - Imagen de portada
  * @param {string} title - Título del video (SEO)
  */
-const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Video de Marc Basas' }) {
+const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Marc Basas project video' }) {
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
   const progressBarRef = useRef(null);
@@ -201,8 +201,7 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
   return (
     <section
       className={`video-player-container${isFullscreen ? ' fullscreen' : ''}`}
-      aria-label="Reproductor de video de Marc Basas"
-      lang="es"
+      aria-label="Marc Basas video player"
       tabIndex={-1}
       role="region"
       itemScope
@@ -219,7 +218,7 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
       >
         {error ? (
           <div className="video-error-fallback" role="alert" style={{color: 'red', width: '100%', textAlign: 'center', padding: '2rem'}}>
-            No se pudo cargar el video. Por favor, inténtalo más tarde.
+            The video could not be loaded. Please try again later.
           </div>
         ) : (
           <video
@@ -277,15 +276,15 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
             </div>
             <nav
               className={`video-controls${isFullscreen ? ' fullscreen' : ''}${showControls ? ' visible' : ''}`}
-              aria-label="Controles de video"
+              aria-label="Video controls"
               tabIndex={-1}
             >
               <div className="controls-left">
                 <button
                   onClick={togglePlay}
                   className="video-btn"
-                  aria-label={isPlaying ? 'Pausar video' : 'Reproducir video'}
-                  title={isPlaying ? 'Pausar video' : 'Reproducir video'}
+                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                  title={isPlaying ? 'Pause video' : 'Play video'}
                   type="button"
                   tabIndex={0}
                   role="button"
@@ -297,8 +296,8 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
                 <button
                   onClick={toggleFullscreen}
                   className="video-btn"
-                  aria-label="Pantalla completa"
-                  title="Pantalla completa"
+                  aria-label="Fullscreen"
+                  title="Fullscreen"
                   type="button"
                   tabIndex={0}
                   role="button"

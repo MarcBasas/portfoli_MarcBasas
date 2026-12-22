@@ -18,10 +18,10 @@ class LiveEditorErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="live-editor-error">
-          <h3>Error en el Live Editor</h3>
-          <p>Ha ocurrido un error al cargar el editor de código.</p>
+          <h3>Live Editor error</h3>
+          <p>Something went wrong while loading the code editor.</p>
           <details style={{ marginTop: '1rem', fontSize: '0.8rem', color: '#666' }}>
-            <summary>Detalles del error</summary>
+            <summary>Error details</summary>
             <pre style={{ marginTop: '0.5rem', whiteSpace: 'pre-wrap' }}>
               {this.state.error?.toString()}
             </pre>
@@ -38,7 +38,7 @@ class LiveEditorErrorBoundary extends React.Component {
               cursor: 'pointer'
             }}
           >
-            Intentar de nuevo
+            Try again
           </button>
         </div>
       );

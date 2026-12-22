@@ -1,4 +1,4 @@
-import React from "react";
+import { useEffect } from "react";
 import "./Footer.css";
 import { Link } from "react-router-dom";
 import useIsMobile from "../../utils/UseIsMobile";
@@ -13,6 +13,15 @@ import { useContact } from "../../utils/ContactContext";
 const Footer = () => {
   const { showContact, toggleContact, closeContact } = useContact();
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (!showContact) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeContact();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [showContact, closeContact]);
 
   const handleAboutClick = () => {
     toggleContact();
@@ -97,7 +106,7 @@ const Footer = () => {
               Marc Basas - Contact Information - Portfolio Details - Web Developer - REACT Developer - FrontEnd Developer - Web Designer - Game Developer
             </h2>
             <p itemProp="description">For inquiries and orders:<br/>
-            <p><br/></p>
+            <span><br/></span>
               <a 
                 href="mailto:marcbasasdev@gmail.com"
                 itemProp="email"
@@ -113,7 +122,7 @@ const Footer = () => {
                 https://github.com/MarcBasas <br />
               </a>
             </p>
-            <p itemProp="description">¡Thanks for visiting!</p>
+            <p itemProp="description">Thanks for visiting!</p>
           </div>
         </div>
       )}

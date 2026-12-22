@@ -62,7 +62,7 @@
   opacity: 1;
 }
 
-.project-text h3 {
+.project-text h2 {
   margin: 0;
   font-family: var(--font-degular);
   font-size: var(--font-size-xl);
@@ -81,19 +81,19 @@
 
 /* Media Queries para Responsive Design */
 @media (max-width: 1024px) {
-  .project-text h3 {
+  .project-text h2 {
     font-size: var(--font-size-lg);
   }
 }
 
 @media (max-width: 768px) {
-  .project-text h3 {
+  .project-text h2 {
     font-size: var(--font-size-md);
   }
   }
   
 @media (max-width: 480px) {
-  .project-text h3 {
+  .project-text h2 {
     font-size: var(--font-size-sm);
   }
 }

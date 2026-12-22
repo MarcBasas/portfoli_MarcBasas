@@ -12,6 +12,7 @@ import NotFoundPage from "./NotFoundPage";
 import "./ProjectPage.css";
 import useIsMobile from "../utils/UseIsMobile";
 import ExternalLinkIcon from "../components/ExternalLinkIcon";
+import { SITE_URL } from "../utils/config";
 
 const ProjectLink = ({ url }) => (
   <a
@@ -80,7 +81,7 @@ const ProjectPage = () => {
   return (
     <div 
       className="project-page"
-      role="main"
+      role="region"
       aria-label={`${project.title} - Project Details - Marc Basas Portfolio`}
       itemScope
       itemType="https://schema.org/CreativeWork"
@@ -96,19 +97,22 @@ const ProjectPage = () => {
         <meta property="og:title" content={`${project.title} | Portfolio de Marc Basas`} />
         <meta property="og:description" content={project.description} />
         {project.previewImage && (
-          <meta property="og:image" content={project.previewImage} />
+          <meta property="og:image" content={new URL(project.previewImage, SITE_URL).href} />
         )}
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={`${SITE_URL}/project/${project.slug}/`} />
 
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${project.title} | Portfolio de Marc Basas`} />
         <meta name="twitter:description" content={project.description} />
         {project.previewImage && (
-          <meta name="twitter:image" content={project.previewImage} />
+          <meta name="twitter:image" content={new URL(project.previewImage, SITE_URL).href} />
         )}
 
         {/* Canonical*/}
-        <link rel="canonical" href={`https://www.marcbasas.com/project/${project.slug}/`} />
+        <link rel="canonical" href={`${SITE_URL}/project/${project.slug}/`} />
       </Helmet>
 
       <div 

@@ -42,11 +42,10 @@ Los archivos `.env` están en `.gitignore` y **nunca** deben subirse al reposito
 #### Frontend
 - **React 19** - Librería principal (`react-helmet-async` declara React 18; se resuelve con `overrides` en `package.json`)
 - **Vite 6.2** - Build tool y dev server
-- **React Router DOM 7.5** - Enrutamiento SPA
+- **React Router DOM 7** - Enrutamiento SPA (`BrowserRouter`; los enlaces antiguos `/#/ruta` se redirigen)
 - **React Helmet Async** - Gestión de meta tags
 - **CodeMirror 6** - Editor de código para demos
-- **GSAP 3** - Animaciones
-- **Bootstrap 5** - Componentes UI selectivos
+- **Lucide** - Iconos
 
 #### Backend (Administración)
 - **Node.js 20+** - Runtime
@@ -95,8 +94,9 @@ marco-portfoli/
 │   │   └── *.jsx/.css          # Componentes individuales
 │   ├── data/                    # Datos del portfolio
 │   │   ├── demos/               # Demos interactivos (.js)
-│   │   ├── projects.js          # Datos principales
-│   │   └── projectSlugs.js      # Slugs para sitemap
+│   │   ├── projects.js          # Datos principales (también generan el sitemap)
+│   │   ├── projectsLoader.js    # Carga desde el servidor, con fallback estático
+│   │   └── parseProjects.js     # Interpreta los datos del servidor sin ejecutarlos
 │   ├── pages/                   # Páginas principales
 │   │   ├── AdminPage.jsx/css    # Panel de administración
 │   │   ├── Landing.jsx          # Página principal
@@ -179,7 +179,6 @@ marco-portfoli/
 - **Hero section** con introducción
 - **Grid de proyectos** responsivo
 - **Filtros por categoría** (web/games)
-- **Animaciones GSAP** en scroll
 - **Contact section** integrado
 
 #### ProjectPage.jsx
@@ -399,47 +398,18 @@ const extractRealPath = (pathString) => {
 }
 ```
 
-### Vite Configuration
+### Rutas, Sitemap y Pre-renderizado
 
-```javascript
-export default defineConfig({
-  plugins: [
-    react(),
-    sitemapPlugin({
-      hostname: 'https://www.marcbasas.com',
-      dynamicRoutes: ["/about"]
-        .concat(webSlugs.map(slug => `/project/${slug}`))
-        .concat(gameSlugs.map(slug => `/project/${slug}`))
-    })
-  ],
-  base: '/',  // GitHub Pages compatible
-  build: { target: 'es2015' }  // Compatibilidad amplia
-});
-```
-
-### React-snap Configuration
-
-```json
-{
-  "reactSnap": {
-    "source": "dist",
-    "include": [
-      "/", "/about",
-      "/project/kumo-creative-project",
-      "/project/cinevision-studios",
-      // ... todos los proyectos
-    ],
-    "removeStyleTags": false,
-    "puppeteerArgs": ["--no-sandbox"]
-  }
-}
-```
+- `vite.config.js` genera `sitemap.xml` a partir de `projects.js`: no hay que mantener la lista a mano.
+- `react-snap` parte de `/` y sigue los enlaces, así que los proyectos nuevos se pre-renderizan solos en `dist/project/<slug>/index.html`.
+- Cada página define sus metadatos con Helmet. No los repitas en `index.html`: aparecerían en todas.
+- Las rutas no pre-renderizadas (como `/project/<nuevo>`) las sirve `404.html`, que arranca la misma aplicación.
 
 ### GitHub Pages Setup
 
 #### Características del deployment:
 - **Custom domain** apuntando a GitHub Pages
-- **404.html** idéntico a index.html para SPA routing
+- **404.html** arranca la app en cualquier ruta sin archivo propio
 - **Static assets** optimizados automáticamente
 - **Pre-rendered pages** para mejor SEO
 - **Despliegue manual** con `npm run deploy` (publica `dist` en la rama `gh-pages`)
@@ -494,7 +464,6 @@ export default defineConfig({
 ```
 
 #### Características:
-- **Hover effects** con GSAP
 - **Image optimization** con lazy loading
 - **Status indicators** (finished/in-progress)
 - **Category badges** con colores
@@ -529,12 +498,7 @@ export default defineConfig({
 
 ### Sitemap Dinámico
 
-```javascript
-// Auto-generación basada en projectSlugs.js
-dynamicRoutes: ["/about"]
-  .concat(webSlugs.map(slug => `/project/${slug}`))
-  .concat(gameSlugs.map(slug => `/project/${slug}`))
-```
+Ver [Rutas, Sitemap y Pre-renderizado](#rutas-sitemap-y-pre-renderizado).
 
 ---
 

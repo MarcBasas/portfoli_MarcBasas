@@ -190,6 +190,7 @@ const Landing = () => {
         {/* Open Graph*/}
         <meta property="og:title" content="Marc Basas - Programador Web Autónomo Barcelona | Portfolio" />
         <meta property="og:description" content="Portfolio de programador web autónomo en Barcelona. Proyectos de desarrollo frontend y fullstack, aplicaciones web interactivas y servicios de programación para empresas." />
+        <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com" />
         <meta property="og:site_name" content="Marc Basas - Programador Web Autónomo Barcelona" />
@@ -205,12 +206,14 @@ const Landing = () => {
         <link rel="canonical" href="https://www.marcbasas.com/" />
       </Helmet>
 
+      <h1 className="visually-hidden">Marc Basas - Web Developer & Game Developer in Barcelona</h1>
+
       {isMobile ? (
         <div
           id="mobile-scroll-container"
           className="mobile-landing-container"
-          role="main"
-          aria-label="Lista de proyectos"
+          role="region"
+          aria-label="Projects"
         >
           {mobileProjects.map((project, index) => (
             <ProjectCard
@@ -224,14 +227,14 @@ const Landing = () => {
       ) : (
         <div 
           className="landing-container"
-          role="main"
-          aria-label="Lista de proyectos"
+          role="region"
+          aria-label="Projects"
         >
           <div
             className="column left-column"
             ref={leftColumnRef}
             role="region"
-            aria-label="Proyectos web"
+            aria-label="Web projects"
           >
             {webProjects.map((project, index) => (
               <ProjectCard 
@@ -246,7 +249,7 @@ const Landing = () => {
             className="column right-column"
             ref={rightColumnRef}
             role="region"
-            aria-label="Proyectos de videojuegos"
+            aria-label="Game projects"
           >
             {gameProjects.map((project, index) => (
               <ProjectCard 
