@@ -16,6 +16,13 @@
     overflow: hidden;
   }
 
+  /* El texto no cabe en pantallas bajas: se desplaza sin quedar bajo el footer */
+  .about-content {
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: calc(12 * var(--grid-unit-h));
+  }
 }
 
 /* Móvil: altura mínima con scroll permitido */
