@@ -106,7 +106,7 @@ const Footer = ({ onCookieSettings }) => {
             >
               Marc Basas - Contact Information - Portfolio Details - Web Developer - REACT Developer - FrontEnd Developer - Web Designer - Game Developer
             </h2>
-            <p itemProp="description">For inquiries and orders:<br/>
+            <p itemProp="description">Get in touch:<br/>
             <span><br/></span>
               <a 
                 href="mailto:marcbasasdev@gmail.com"

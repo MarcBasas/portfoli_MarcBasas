@@ -183,13 +183,13 @@ const Landing = () => {
       <Helmet>
         {/* Título, descripción, autor*/}
         <title>Marc Basas - Web Developer & Game Developer Barcelona | Portfolio Frontend & Fullstack</title>
-        <meta name="description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
-        <meta name="keywords" content="freelance web developer, web developer barcelona, frontend developer barcelona, fullstack developer barcelona, react developer, web development services, game developer, portfolio, Marc Basas" />
+        <meta name="description" content="Portfolio of Marc Basas, web developer in Barcelona: projects, interactive demos and games." />
+        <meta name="keywords" content="web developer barcelona, frontend developer barcelona, fullstack developer barcelona, react developer, next.js, typescript, game developer, portfolio, Marc Basas" />
         <meta name="author" content="Marc Basas" />
 
         {/* Open Graph*/}
         <meta property="og:title" content="Marc Basas - Web Developer & Game Developer in Barcelona" />
-        <meta property="og:description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
+        <meta property="og:description" content="Portfolio of Marc Basas, web developer in Barcelona: projects, interactive demos and games." />
         <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com" />
@@ -199,7 +199,7 @@ const Landing = () => {
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Marc Basas - Web Developer & Game Developer in Barcelona" />
-        <meta name="twitter:description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
+        <meta name="twitter:description" content="Portfolio of Marc Basas, web developer in Barcelona: projects, interactive demos and games." />
         <meta name="twitter:url" content="https://www.marcbasas.com" />
 
         {/* Canonical*/}

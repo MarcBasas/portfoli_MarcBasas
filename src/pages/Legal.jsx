@@ -36,7 +36,7 @@ const Legal = () => (
             <li>Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a></li>
             <li>Website: https://www.marcbasas.com</li>
           </ul>
-          <p>This is the professional portfolio of a freelance web developer. Nothing is sold through it.</p>
+          <p>This is the personal portfolio of a web developer. Nothing is sold through it.</p>
         </section>
 
         <section>
@@ -68,7 +68,8 @@ const Legal = () => (
               legitimate interest in running a secure site.
             </li>
           </ul>
-          <p>There are no forms, no user accounts, no advertising and no automated decisions about you.</p>
+          <p>There are no user accounts, no advertising and no automated decisions about you. The forms inside
+            the interactive demos are fictional and do not send anything.</p>
         </section>
 
         <section>

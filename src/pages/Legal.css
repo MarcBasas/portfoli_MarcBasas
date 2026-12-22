@@ -9,6 +9,8 @@
   .legal-page {
     height: 100vh;
     overflow-y: auto;
+    /* Difuminar el texto que pasa por debajo del menú y del footer */
+    mask-image: linear-gradient(to bottom, transparent calc(6 * var(--grid-unit-h)), #000 calc(10 * var(--grid-unit-h)), #000 calc(100% - 13 * var(--grid-unit-h)), transparent calc(100% - 9 * var(--grid-unit-h)));
   }
 }
 

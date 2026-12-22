@@ -12,17 +12,17 @@ const About = () => {
         <title>About | Marc Basas - Web Developer & Game Developer Barcelona</title>
         <meta 
           name="description" 
-          content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development."
+          content="About Marc Basas, web developer in Barcelona: experience with Next.js, React, TypeScript, Node.js and Java, and education in multimedia and video game development."
         />
         <meta 
           name="keywords" 
-          content="freelance web developer barcelona, about Marc Basas, frontend developer, fullstack developer, react, node.js, java, video game development, web development services"
+          content="web developer barcelona, about Marc Basas, frontend developer, fullstack developer, next.js, react, typescript, node.js, java, video game development"
         />
         <meta name="author" content="Marc Basas" />
 
         {/* Open Graph*/}
         <meta property="og:title" content="About | Marc Basas - Web Developer & Game Developer Barcelona" />
-        <meta property="og:description" content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development." />
+        <meta property="og:description" content="About Marc Basas, web developer in Barcelona: experience with Next.js, React, TypeScript, Node.js and Java, and education in multimedia and video game development." />
         <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com/about" />
@@ -32,7 +32,7 @@ const About = () => {
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About | Marc Basas - Web Developer & Game Developer Barcelona" />
-        <meta name="twitter:description" content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development." />
+        <meta name="twitter:description" content="About Marc Basas, web developer in Barcelona: experience with Next.js, React, TypeScript, Node.js and Java, and education in multimedia and video game development." />
         <meta name="twitter:url" content="https://www.marcbasas.com/about" />
 
         {/* Canonical*/}
@@ -63,10 +63,10 @@ const About = () => {
               About
             </h2>
             <p>
-              I'm a freelance web developer based in Barcelona, specializing in frontend and fullstack development. I create functional websites using fundamental technologies like HTML, CSS, and JavaScript, along with modern tools like React, Angular, or Vue when they add value and efficiency to the project.
+              I'm a web developer based in Barcelona, specializing in frontend and fullstack development. I create functional websites using fundamental technologies like HTML, CSS, and JavaScript, along with modern tools like React, Angular, or Vue when they add value and efficiency to the project.
             </p>
             <p>
-              As a freelance developer, I focus on providing practical solutions that help businesses and creatives materialize their projects.
+              I enjoy building practical, well-crafted websites.
             </p>
             <p>
               In my free time, I develop small games with Unity, Pygame, or pure JavaScript for fun.
@@ -88,7 +88,30 @@ const About = () => {
               Education and Experience
             </h2>
             <p>
-              2024–Present, Working as a freelance web developer in Barcelona.
+              Jul 2026–Present, Aurea<br/>
+              Frontend Developer. <br/>
+              Gaming social platform that turns League of Legends, CS2, Valorant, TFT and World of Warcraft matches into a social feed.
+              I work mainly on the web app: the World of Warcraft integration (with a teammate), the typed post system behind the feed, A/B-tested landing pages, a browser game and an OBS overlay for streamers.
+              Next.js, React, TypeScript, Prisma.
+            </p>
+            <p>
+              Mar 2026–Present, Bodina<br/>
+              Full Stack Engineer. <br/>
+              Wedding gift platform where guests contribute to a couple&apos;s gift funds, with payments going straight to their account through Stripe Connect.
+              I designed and built the whole product on my own, from the database to deployment.
+              Next.js, React, TypeScript, Supabase, Stripe.
+            </p>
+            <p>
+              Oct 2025–Jun 2026, WP Verifactu<br/>
+              Full Stack Engineer. <br/>
+              SaaS that connects WooCommerce stores to Spain&apos;s Verifactu e-invoicing system.
+              Built the invoice pipeline, the tax logic for Spain, the EU and international sales, the retry system and the Stripe subscriptions.
+              Next.js, React, TypeScript, Supabase, Redis/BullMQ, Stripe.
+            </p>
+            <p>
+              Feb 2025–Present, Freelance<br/>
+              Full Stack Developer. <br/>
+              Websites with React, Angular or Vue and Express backends, including secure content management systems.
             </p>
             <p>
               2023-2024, NTTDATA<br/>
