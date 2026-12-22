@@ -91,7 +91,18 @@
   white-space: pre-line;
 }
 
-.contact-content p:last-child {
+.contact-cookies {
+  margin-top: calc(2 * var(--grid-unit-h));
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.contact-content p:last-of-type {
   margin-top: calc(2 * var(--grid-unit-h));
 }
 

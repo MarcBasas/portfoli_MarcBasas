@@ -183,23 +183,23 @@ const Landing = () => {
       <Helmet>
         {/* Título, descripción, autor*/}
         <title>Marc Basas - Web Developer & Game Developer Barcelona | Portfolio Frontend & Fullstack</title>
-        <meta name="description" content="Portfolio de Marc Basas, programador web autónomo en Barcelona. Especializado en desarrollo frontend y fullstack, servicios de programación web para empresas y proyectos personalizados. Descubre mis proyectos de desarrollo web y aplicaciones interactivas." />
-        <meta name="keywords" content="programador autonomo, programador web autonomo, programador barcelona, portfolio programador, desarrollo web barcelona, programador freelance barcelona, servicios programacion web, frontend barcelona, fullstack barcelona, proyectos web barcelona, Marc Basas, desarrollador independiente" />
+        <meta name="description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
+        <meta name="keywords" content="freelance web developer, web developer barcelona, frontend developer barcelona, fullstack developer barcelona, react developer, web development services, game developer, portfolio, Marc Basas" />
         <meta name="author" content="Marc Basas" />
 
         {/* Open Graph*/}
-        <meta property="og:title" content="Marc Basas - Programador Web Autónomo Barcelona | Portfolio" />
-        <meta property="og:description" content="Portfolio de programador web autónomo en Barcelona. Proyectos de desarrollo frontend y fullstack, aplicaciones web interactivas y servicios de programación para empresas." />
+        <meta property="og:title" content="Marc Basas - Web Developer & Game Developer in Barcelona" />
+        <meta property="og:description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
         <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com" />
-        <meta property="og:site_name" content="Marc Basas - Programador Web Autónomo Barcelona" />
-        <meta property="og:locale" content="es_ES" />
+        <meta property="og:site_name" content="Marc Basas Portfolio" />
+        <meta property="og:locale" content="en_US" />
 
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Marc Basas - Programador Web Autónomo Barcelona" />
-        <meta name="twitter:description" content="Portfolio de programador web autónomo en Barcelona. Servicios de desarrollo frontend y fullstack para empresas y proyectos personalizados." />
+        <meta name="twitter:title" content="Marc Basas - Web Developer & Game Developer in Barcelona" />
+        <meta name="twitter:description" content="Portfolio of Marc Basas, freelance web developer in Barcelona. Frontend and fullstack development, custom websites for businesses, interactive demos and games." />
         <meta name="twitter:url" content="https://www.marcbasas.com" />
 
         {/* Canonical*/}

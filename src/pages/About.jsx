@@ -12,27 +12,27 @@ const About = () => {
         <title>About | Marc Basas - Web Developer & Game Developer Barcelona</title>
         <meta 
           name="description" 
-          content="Conoce a Marc Basas, programador web autónomo en Barcelona especializado en desarrollo frontend y fullstack. Experiencia en servicios de programación web para empresas, desarrollo de aplicaciones a medida y soluciones digitales. Freelancer con formación en desarrollo web y videojuegos."
+          content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development."
         />
         <meta 
           name="keywords" 
-          content="programador autonomo barcelona, programador web autonomo, Marc Basas, freelancer barcelona, desarrollador independiente barcelona, servicios programacion web barcelona, experiencia programador web, formacion desarrollo web, programador frontend barcelona, programador fullstack barcelona"
+          content="freelance web developer barcelona, about Marc Basas, frontend developer, fullstack developer, react, node.js, java, video game development, web development services"
         />
         <meta name="author" content="Marc Basas" />
 
         {/* Open Graph*/}
         <meta property="og:title" content="About | Marc Basas - Web Developer & Game Developer Barcelona" />
-        <meta property="og:description" content="Conoce la experiencia y formación de Marc Basas, programador web autónomo en Barcelona. Especializado en desarrollo frontend y fullstack, con servicios de programación para empresas." />
+        <meta property="og:description" content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development." />
         <meta property="og:image" content="https://www.marcbasas.com/android-chrome-512x512.png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.marcbasas.com/about" />
-        <meta property="og:site_name" content="Marc Basas - Programador Web Autónomo Barcelona" />
-        <meta property="og:locale" content="es_ES" />
+        <meta property="og:site_name" content="Marc Basas Portfolio" />
+        <meta property="og:locale" content="en_US" />
 
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About | Marc Basas - Web Developer & Game Developer Barcelona" />
-        <meta name="twitter:description" content="Programador web autónomo en Barcelona con experiencia en desarrollo frontend y fullstack. Servicios de programación web para empresas y proyectos personalizados." />
+        <meta name="twitter:description" content="About Marc Basas, freelance web developer in Barcelona: experience with React, Node.js and Java, and education in multimedia and video game development." />
         <meta name="twitter:url" content="https://www.marcbasas.com/about" />
 
         {/* Canonical*/}
@@ -88,7 +88,7 @@ const About = () => {
               Education and Experience
             </h2>
             <p>
-              2024–2025, Currently working as a freelance web developer in Barcelona.
+              2024–Present, Working as a freelance web developer in Barcelona.
             </p>
             <p>
               2023-2024, NTTDATA<br/>

@@ -1,9 +1,11 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "./Header";
 import Footer from "./Footer";
+import CookieBanner from "./CookieBanner";
 import { ContactProvider } from "../../utils/ContactContext";
+import { getConsent, loadAnalytics } from "../../utils/analytics";
 import "./Layout.css";
 
 /**
@@ -13,6 +15,16 @@ import "./Layout.css";
  * @returns {JSX.Element} El componente Layout renderizado
  */
 const Layout = () => {
+  const [showCookies, setShowCookies] = useState(false);
+
+  useEffect(() => {
+    // El HTML pre-renderizado no debe incluir el aviso ni la analítica
+    if (navigator.userAgent.includes("ReactSnap")) return;
+    const consent = getConsent();
+    if (consent === "granted") loadAnalytics();
+    if (!consent) setShowCookies(true);
+  }, []);
+
   return (
     <ContactProvider>
       <Helmet>
@@ -25,7 +37,8 @@ const Layout = () => {
         <main role="main">
           <Outlet />
         </main>
-        <Footer />
+        <Footer onCookieSettings={() => setShowCookies(true)} />
+        {showCookies && <CookieBanner onClose={() => setShowCookies(false)} />}
       </div>
     </ContactProvider>
   );

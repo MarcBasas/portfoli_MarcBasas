@@ -94,7 +94,7 @@ const ProjectPage = () => {
         <meta name="author" content="Marc Basas" />
 
         {/* Open Graph*/}
-        <meta property="og:title" content={`${project.title} | Portfolio de Marc Basas`} />
+        <meta property="og:title" content={`${project.title} | Marc Basas Portfolio`} />
         <meta property="og:description" content={project.description} />
         {project.previewImage && (
           <meta property="og:image" content={new URL(project.previewImage, SITE_URL).href} />
@@ -105,7 +105,7 @@ const ProjectPage = () => {
 
         {/* Twitter*/}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${project.title} | Portfolio de Marc Basas`} />
+        <meta name="twitter:title" content={`${project.title} | Marc Basas Portfolio`} />
         <meta name="twitter:description" content={project.description} />
         {project.previewImage && (
           <meta name="twitter:image" content={new URL(project.previewImage, SITE_URL).href} />

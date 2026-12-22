@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import PropTypes from "prop-types";
 import "./Footer.css";
 import { Link } from "react-router-dom";
 import useIsMobile from "../../utils/UseIsMobile";
@@ -10,7 +11,7 @@ import { useContact } from "../../utils/ContactContext";
  * @description Muestra una lista de proyectos en el pie de página, con comportamiento especial en páginas de proyecto
  * @returns {JSX.Element} El componente Footer renderizado
  */
-const Footer = () => {
+const Footer = ({ onCookieSettings }) => {
   const { showContact, toggleContact, closeContact } = useContact();
   const isMobile = useIsMobile();
 
@@ -123,11 +124,25 @@ const Footer = () => {
               </a>
             </p>
             <p itemProp="description">Thanks for visiting!</p>
+            <button
+              type="button"
+              className="contact-cookies"
+              onClick={() => {
+                closeContact();
+                onCookieSettings();
+              }}
+            >
+              Cookie settings
+            </button>
           </div>
         </div>
       )}
     </>
   );
+};
+
+Footer.propTypes = {
+  onCookieSettings: PropTypes.func.isRequired,
 };
 
 export default Footer;

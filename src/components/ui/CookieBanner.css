@@ -1,0 +1,42 @@
+.cookie-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10 * var(--grid-unit-h));
+  transform: translateX(-50%);
+  z-index: 4000;
+  width: min(92vw, 560px);
+  padding: 1rem 1.25rem;
+  background: var(--color-text);
+  color: var(--color-background);
+  font-family: var(--font-arimo);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cookie-banner a {
+  color: inherit;
+}
+
+.cookie-banner__actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.cookie-banner__actions button {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border: none;
+  background: var(--color-menu);
+  color: var(--color-text);
+  font-family: var(--font-inter);
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-extraBold);
+  cursor: pointer;
+}
+
+.cookie-banner button:focus-visible,
+.cookie-banner a:focus-visible {
+  outline: 2px solid var(--color-background);
+  outline-offset: 2px;
+}
