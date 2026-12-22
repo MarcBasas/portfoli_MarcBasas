@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -15,6 +15,7 @@ import "./Layout.css";
  * @returns {JSX.Element} El componente Layout renderizado
  */
 const Layout = () => {
+  const { pathname } = useLocation();
   const [showCookies, setShowCookies] = useState(false);
 
   useEffect(() => {
@@ -32,7 +33,7 @@ const Layout = () => {
         <meta name="theme-color" content="#e5ff70" />
       </Helmet>
 
-      <div className="layout" role="document">
+      <div className={`layout${pathname === "/" ? "" : " layout--light"}`} role="document">
         <Header />
         <main role="main">
           <Outlet />

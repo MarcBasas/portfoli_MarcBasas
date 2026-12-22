@@ -7,6 +7,8 @@
   --color-background: #dbd9c3;  /* beige */
   --color-menu: #e5ff70;        /* fluor */
   --color-text: #1b1b1b;        /* negro */
+  --color-nav: var(--color-menu); /* menú, footer y contacto; oscuro sobre fondo beige */
+  --logo-filter: none;
 
   /* ===== TYPOGRAPHY ===== */
   /* Font Families */

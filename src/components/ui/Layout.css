@@ -1,5 +1,25 @@
 @import '../../styles/variables.css';
 
+/* El fluor solo tiene contraste suficiente sobre las imágenes de la portada (1,28:1 sobre
+   el beige). En las demás páginas, y con el menú móvil abierto, se usa el color del texto. */
+body:has(.layout--light),
+body:has(.header__mobile-menu) {
+  --color-nav: var(--color-text);
+  --logo-filter: brightness(0.12);
+}
+
+.layout--light .contact-overlay {
+  background-color: rgba(219, 217, 195, 0.8);
+}
+
+/* En About, la mitad derecha es una foto: ahí se mantiene el fluor */
+@media (min-width: 769px) {
+  .layout--light:has(.about-page):not(:has(.contact-overlay)) .header__projects-container,
+  .layout--light:has(.about-page):not(:has(.contact-overlay)) .footer__right {
+    --color-nav: var(--color-menu);
+  }
+}
+
 .layout {
   display: flex;
   flex-direction: column;

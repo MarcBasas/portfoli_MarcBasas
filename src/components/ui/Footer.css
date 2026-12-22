@@ -35,7 +35,7 @@
   font-family: var(--font-inter);
   letter-spacing: var(--letter-spacing-tight);
   font-size: var(--font-size-xxl);
-  color: var(--color-menu);
+  color: var(--color-nav);
   font-weight: var(--font-weight-extraBold);
   text-decoration: none;
   cursor: pointer;
@@ -48,7 +48,7 @@
   font-family: var(--font-inter);
   letter-spacing: var(--letter-spacing-tight);
   font-size: var(--font-size-xxl);
-  color: var(--color-menu);
+  color: var(--color-nav);
   font-weight: var(--font-weight-extraBold);
   text-decoration: none;
   background: none;
@@ -79,7 +79,7 @@
   letter-spacing: var(--letter-spacing-tight);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-medium);
-  color: var(--color-menu);
+  color: var(--color-nav);
   text-align: center;
   line-height: 1.5;
   padding: calc(2 * var(--grid-unit-h)) calc(2 * var(--grid-unit-w));
@@ -107,7 +107,7 @@
 }
 
 .contact-content a {
-  color: var(--color-menu);
+  color: var(--color-nav);
   text-decoration: none;
   margin: calc(0.5 * var(--grid-unit-h)) 0;
 }
