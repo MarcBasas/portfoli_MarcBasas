@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useProjects } from "../contexts/ProjectsContext";
-import { saveProjectsToFile, uploadImage, uploadVideo, uploadDemo, listBackups, restoreProjectFromBackup } from "../utils/adminApi";
+import { saveProjectsToFile, uploadImage, uploadVideo, uploadDemo, listBackups, restoreProjectFromBackup, validateToken } from "../utils/adminApi";
 import AdminLogin from "../components/AdminLogin";
 import "./AdminPage.css";
 
 const AdminPage = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [token, setToken] = useState(null);
   const { projects, refreshAfterAdminChange } = useProjects();
   const [projectsData, setProjectsData] = useState(projects);
   const [showForm, setShowForm] = useState(false);
@@ -47,20 +46,11 @@ const AdminPage = () => {
       if (savedToken && tokenExpiry && Date.now() < parseInt(tokenExpiry)) {
         // Verificar que el token sigue siendo válido
         try {
-          const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/auth/validate', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${savedToken}`,
-              'Content-Type': 'application/json',
-            },
-          });
-          
-                      if (response.ok) {
-                        setToken(savedToken);
-                        setIsAuthenticated(true);
-                        // Cargar proyectos desde el servidor
-                        loadProjects();
-                      } else {
+          if (await validateToken(savedToken)) {
+            setIsAuthenticated(true);
+            // Cargar proyectos desde el servidor
+            loadProjects();
+          } else {
             // Token inválido, limpiar localStorage
             localStorage.removeItem('adminToken');
             localStorage.removeItem('adminTokenExpiry');
@@ -81,8 +71,7 @@ const AdminPage = () => {
     setProjectsData(projects);
   }, [projects]);
 
-  const handleLogin = async (newToken) => {
-    setToken(newToken);
+  const handleLogin = async () => {
     setIsAuthenticated(true);
     // Cargar proyectos desde el servidor después del login
     await loadProjects();
@@ -93,7 +82,6 @@ const AdminPage = () => {
       // Los proyectos ahora se cargan automáticamente a través del contexto
       // Simplemente refrescar el contexto global
       await refreshAfterAdminChange();
-      console.log('PROYECTOS REFRESCADOS DESDE CONTEXTO EN ADMIN');
     } catch (error) {
       console.error('Error refrescando proyectos:', error);
       // Los datos ya están disponibles en el contexto
@@ -103,7 +91,6 @@ const AdminPage = () => {
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('adminTokenExpiry');
-    setToken(null);
     setIsAuthenticated(false);
   };
 
@@ -175,7 +162,7 @@ const AdminPage = () => {
       .trim();
   };
 
-  const generateId = (type) => {
+  const generateId = () => {
     const allProjects = [...projectsData.web, ...projectsData.games];
     const maxId = Math.max(...allProjects.map(p => p.id), 0);
     return maxId + 1;
@@ -195,22 +182,17 @@ const AdminPage = () => {
           result = await uploadVideo(file);
           break;
         case 'demo':
-          result = await uploadDemo(file, formData.slug || generateSlug(formData.title));
-          // Cuando se sube un demo, asignar automáticamente la propiedad files
-          const demoReference = result.exportName || `${formData.slug || generateSlug(formData.title)}Demo`;
-          setFormData(prev => ({
-            ...prev,
-            files: demoReference
-          }));
+          result = await uploadDemo(file);
           break;
         default:
           throw new Error('Tipo de archivo no válido');
       }
 
-      // Actualizar el campo correspondiente en el formulario
+      // Actualizar el campo correspondiente en el formulario. Un demo se guarda
+      // en files como referencia al nombre que exporta el archivo
       setFormData(prev => ({
         ...prev,
-        [type]: result.path
+        ...(type === 'demo' ? { files: result.exportName } : { [type]: result.path })
       }));
 
       alert(`${result.message}`);
@@ -248,7 +230,7 @@ const AdminPage = () => {
     
     const newProject = {
       ...formData,
-      id: editingProject ? editingProject.id : generateId(formData.type),
+      id: editingProject ? editingProject.id : generateId(),
       slug: formData.slug || generateSlug(formData.title)
     };
 
@@ -286,12 +268,14 @@ const AdminPage = () => {
       const updatedProjects = { ...projectsData };
       
       if (editingProject) {
-        // Editar proyecto existente
-        const categoryProjects = updatedProjects[editingProject.type];
-        const projectIndex = categoryProjects.findIndex(p => p.id === editingProject.id);
-        
-        if (projectIndex !== -1) {
-          categoryProjects[projectIndex] = newProject;
+        const { id, type } = editingProject;
+        if (formData.type === type) {
+          // Editar proyecto existente
+          updatedProjects[type] = updatedProjects[type].map(p => (p.id === id ? newProject : p));
+        } else {
+          // Ha cambiado de tipo: moverlo a la otra lista
+          updatedProjects[type] = updatedProjects[type].filter(p => p.id !== id);
+          updatedProjects[formData.type] = [...updatedProjects[formData.type], newProject];
         }
       } else {
         // Agregar nuevo proyecto
@@ -344,26 +328,9 @@ const AdminPage = () => {
         const updatedProjects = { ...projectsData };
         updatedProjects[type] = updatedProjects[type].filter(p => p.id !== projectId);
         
-        setProjectsData(updatedProjects);
-        
         // Enviar información del proyecto eliminado para crear backup
-        const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/save-projects', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
-          },
-          body: JSON.stringify({ 
-            projects: updatedProjects,
-            deletedProject: projectToDelete 
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error('Error al eliminar el proyecto');
-        }
-
-        const result = await response.json();
+        const result = await saveProjectsToFile(updatedProjects, projectToDelete);
+        setProjectsData(updatedProjects);
         
         // Refrescar el contexto global usando la función específica para admin
         refreshAfterAdminChange();
@@ -401,7 +368,17 @@ const AdminPage = () => {
   const handleRestoreBackup = async (backupId, projectTitle) => {
     if (window.confirm(`Estàs segur que vols restaurar el projecte "${projectTitle}"?`)) {
       try {
-        const response = await restoreProjectFromBackup(backupId);
+        // El servidor devuelve los archivos a su sitio y los datos del proyecto;
+        // falta volver a añadirlo a la lista si ya no está
+        const { project } = await restoreProjectFromBackup(backupId);
+        delete project.originalFiles;
+
+        const allProjects = [...projectsData.web, ...projectsData.games];
+        if (!allProjects.some(p => p.slug === project.slug)) {
+          const type = ['final', 'demo'].includes(project.category) ? 'web' : 'games';
+          if (allProjects.some(p => p.id === project.id)) project.id = generateId();
+          await saveProjectsToFile({ ...projectsData, [type]: [...projectsData[type], project] });
+        }
         
         // Refrescar proyectos desde el contexto para obtener la versión actualizada
         await refreshAfterAdminChange();
@@ -652,7 +629,7 @@ const AdminPage = () => {
                       <div className="form-group">
                         <label>URL del projecte *:</label>
                         <input
-                          type="url"
+                          type={formData.type === "games" ? "text" : "url"} // Los juegos usan rutas internas (/games/...)
                           name="url"
                           value={formData.url}
                           onChange={handleInputChange}
@@ -698,7 +675,7 @@ const AdminPage = () => {
                         </div>
                         {formData.files && (
                           <div style={{ marginTop: '0.5rem', padding: '0.5rem', backgroundColor: '#e8f5e8', borderRadius: '4px', fontSize: '0.9rem' }}>
-                            <strong>Referència del demo:</strong> {formData.files}
+                            <strong>Referència del demo:</strong> {typeof formData.files === 'string' ? formData.files : 'demo actual'}
                           </div>
                         )}
                         <small style={{ display: 'block', marginTop: '0.5rem', color: '#1b1b1b', fontSize: '0.8rem', opacity: '0.7' }}>

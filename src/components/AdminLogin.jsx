@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { ADMIN_SERVER_URL } from '../utils/config';
 import './AdminLogin.css';
 
 const AdminLogin = ({ onLogin }) => {
@@ -12,7 +13,7 @@ const AdminLogin = ({ onLogin }) => {
     setError('');
 
     try {
-      const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/auth/login', {
+      const response = await fetch(`${ADMIN_SERVER_URL}/api/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -30,7 +31,7 @@ const AdminLogin = ({ onLogin }) => {
       } else {
         setError(data.error || 'PIN incorrecto');
       }
-    } catch (error) {
+    } catch {
       setError('Error de conexión. Verifica que el servidor esté funcionando.');
     } finally {
       setIsLoading(false);

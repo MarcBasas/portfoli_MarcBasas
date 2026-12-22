@@ -70,13 +70,10 @@ const ScrollToTop = () => {
          console.warn("ScrollToTop: Error resetting scroll position", error);
          try {
            window.scrollTo(0, 0);
-         } catch (fallbackError) {
+         } catch {
            // Si incluso el fallback falla, no hacer nada
          }
        }
-       
-               // Debug temporal - puedes remover este console.log cuando confirmes que funciona
-        console.log(`ScrollToTop: ${isMobile ? 'Mobile' : 'Desktop'} - Reset scroll for ${pathname}, window.scrollY = ${window.scrollY}`);
     };
 
     // Ejecutar inmediatamente

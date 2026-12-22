@@ -66,10 +66,10 @@ const Footer = () => {
           ) : (
             <p 
               className="footer__copyright" 
-              aria-label="Copyright Marc Basas Portfolio 2025"
+              aria-label={`Copyright Marc Basas Portfolio ${new Date().getFullYear()}`}
               itemProp="copyrightYear"
             >
-              © 2025
+              © {new Date().getFullYear()}
             </p>
           )}
         </div>

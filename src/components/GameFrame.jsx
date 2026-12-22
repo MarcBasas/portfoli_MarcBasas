@@ -1,4 +1,3 @@
-import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import './GameFrame.css';
 
@@ -11,18 +10,6 @@ import './GameFrame.css';
  * @returns {JSX.Element} El componente GameFrame renderizado
  */
 const GameFrame = ({ title, url }) => {
-  const iframeRef = useRef(null);
-
-  useEffect(() => {
-    const handleMessage = (event) => {
-      // Manejar mensajes del iframe si es necesario
-      console.log('Message from iframe:', event.data);
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
-
   return (
     <div 
       className="game-frame-container"
@@ -35,7 +22,6 @@ const GameFrame = ({ title, url }) => {
       <meta itemProp="gamePlatform" content="Web Browser" />
       
       <iframe
-        ref={iframeRef}
         src={url}
         title={`${title} - Game`}
         className="game-frame"

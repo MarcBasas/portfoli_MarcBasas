@@ -12,7 +12,8 @@ export default defineConfig({
       ...webSlugs.map(slug => `/project/${slug}`),
       ...gameSlugs.map(slug => `/project/${slug}`)
     ),
-    exclude: ['/404',
+    exclude: ['/Admin1997', // El panel no se anuncia en el sitemap
+        '/404',
         '/404.html',
         '/games/Constelations/build/web',
         '/games/ProbaWeb/build/web'],

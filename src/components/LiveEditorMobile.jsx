@@ -1,20 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorView, basicSetup } from "codemirror";
-
 import "./LiveEditor.css";
-
-const MOBILE_TABS = ["project"];
-
-const baseTheme = EditorView.theme({
-  "&": { background: "var(--color-background)", color: "var(--color-text)" },
-  "&.cm-focused .cm-cursor": { borderLeftColor: "var(--color-text)" },
-  "&.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "var(--color-menu)" },
-  ".cm-line": { padding: "2px" },
-  ".cm-gutters": { backgroundColor: "var(--color-background)", color: "var(--color-text)", borderRight: "1px solid var(--color-text)" },
-  ".cm-activeLineGutter": { backgroundColor: "var(--color-menu) !important", margin: "0", padding: "0" },
-  ".cm-activeLine": { backgroundColor: "var(--color-menu) !important" },
-  ".cm-content": { padding: "0", margin: "0" }
-});
 
 const EditorTopBar = ({ activeTab, setActiveTab }) => (
   <div className="editor-top-bar">
@@ -58,7 +43,7 @@ ${cssContent}
 </head>
 <body>
 ${htmlContent}
-<script>${jsContent}<\/script>
+<script>${jsContent}</script>
 </body>
 </html>`;
       

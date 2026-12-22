@@ -1,6 +1,5 @@
 import React from "react";
 import "./ProjectUnderDevelopment.css";
-import { Helmet } from "react-helmet-async";
 import PropTypes from "prop-types";
 
 const ProjectUnderDevelopment = ({ previewImage }) => (

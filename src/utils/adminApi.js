@@ -1,234 +1,89 @@
-// Los proyectos se cargan a través del contexto desde /api/projects
+// Utilidades para las operaciones de administración.
+// Los proyectos se cargan a través del contexto desde /api/projects y el contenido
+// de projects.js se genera en el servidor (admin/server/content.js).
+import { ADMIN_SERVER_URL } from './config';
 
-// Utilidad para manejar las operaciones de administración
-export const saveProjectsToFile = async (projectsData) => {
+// Petición autenticada. Un objeto se envía como JSON y un FormData, tal cual.
+const request = async (path, { method = 'POST', body, errorMessage }) => {
+  const isForm = body instanceof FormData;
+
   try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/save-projects', {
-      method: 'POST',
+    const response = await fetch(`${ADMIN_SERVER_URL}${path}`, {
+      method,
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        'Authorization': `Bearer ${localStorage.getItem('adminToken')}`,
+        ...(body && !isForm && { 'Content-Type': 'application/json' }),
       },
-      body: JSON.stringify({ projects: projectsData }),
+      body: isForm ? body : body && JSON.stringify(body),
     });
 
     if (!response.ok) {
-      throw new Error('Error al guardar los proyectos');
+      // La respuesta puede no ser JSON si el error viene del proxy de Render
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || errorMessage);
     }
 
     return await response.json();
   } catch (error) {
-    console.error('Error:', error);
+    console.error(`${errorMessage}:`, error);
     throw error;
   }
 };
 
-// Función para subir imágenes
-export const uploadImage = async (file) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const formData = new FormData();
-    formData.append('image', file);
-
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/upload-image', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al subir la imagen');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error uploading image:', error);
-    throw error;
-  }
+const uploadFile = (path, field, file, errorMessage) => {
+  const body = new FormData();
+  body.append(field, file);
+  return request(path, { body, errorMessage });
 };
 
-// Función para subir videos
-export const uploadVideo = async (file) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const formData = new FormData();
-    formData.append('video', file);
+// ===== AUTENTICACIÓN =====
 
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/upload-video', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al subir el video');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error uploading video:', error);
-    throw error;
-  }
+// Comprueba si un token sigue siendo válido en el servidor
+export const validateToken = async (token) => {
+  const response = await fetch(`${ADMIN_SERVER_URL}/api/auth/validate`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+  return response.ok;
 };
 
-// Función para subir archivos demo
-export const uploadDemo = async (file, slug) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const formData = new FormData();
-    formData.append('demoFile', file);
-    formData.append('slug', slug);
+// ===== PROYECTOS Y ARCHIVOS =====
 
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/upload-demo', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-      body: formData,
-    });
+// Guarda la lista de proyectos. Si se indica deletedProject, el servidor crea un
+// backup y limpia sus archivos.
+export const saveProjectsToFile = (projects, deletedProject) =>
+  request('/api/admin/save-projects', {
+    body: { projects, deletedProject },
+    errorMessage: 'Error al guardar los proyectos',
+  });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al subir el archivo demo');
-    }
+export const uploadImage = (file) =>
+  uploadFile('/api/admin/upload-image', 'image', file, 'Error al subir la imagen');
 
-    return await response.json();
-  } catch (error) {
-    console.error('Error uploading demo:', error);
-    
-    // Si el servidor devuelve detalles específicos, mostrarlos
-    if (error.message && error.message.includes('demo:')) {
-      throw new Error(`Error en l'arxiu demo: ${error.message}`);
-    }
-    
-    throw error;
-  }
-};
+export const uploadVideo = (file) =>
+  uploadFile('/api/admin/upload-video', 'video', file, 'Error al subir el video');
 
-// ===== FUNCIONES DE BACKUP =====
+export const uploadDemo = (file) =>
+  uploadFile('/api/admin/upload-demo', 'demoFile', file, 'Error al subir el archivo demo');
 
-// Función para listar todos los backups
-export const listBackups = async () => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/backups', {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
+// ===== BACKUPS =====
 
-    if (!response.ok) {
-      throw new Error('Error al cargar los backups');
-    }
+export const listBackups = () =>
+  request('/api/admin/backups', { method: 'GET', errorMessage: 'Error al cargar los backups' });
 
-    return await response.json();
-  } catch (error) {
-    console.error('Error:', error);
-    throw error;
-  }
-};
+export const restoreProjectFromBackup = (backupId) =>
+  request(`/api/admin/backups/${encodeURIComponent(backupId)}/restore`, {
+    errorMessage: 'Error al restaurar el backup',
+  });
 
-// Función para restaurar un proyecto desde backup
-export const restoreProjectFromBackup = async (backupId) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch(`https://portfolio-admin-server-76sn.onrender.com/api/admin/backups/${backupId}/restore`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+export const deleteBackup = (backupId) =>
+  request(`/api/admin/backups/${encodeURIComponent(backupId)}`, {
+    method: 'DELETE',
+    errorMessage: 'Error al eliminar el backup',
+  });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al restaurar el backup');
-    }
+export const createManualBackup = (project) =>
+  request('/api/admin/backups/create', { body: { project }, errorMessage: 'Error al crear el backup' });
 
-    return await response.json();
-  } catch (error) {
-    console.error('Error:', error);
-    throw error;
-  }
-};
-
-// Función para eliminar un backup específico
-export const deleteBackup = async (backupId) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch(`https://portfolio-admin-server-76sn.onrender.com/api/admin/backups/${backupId}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al eliminar el backup');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error:', error);
-    throw error;
-  }
-};
-
-// Función para crear backup manual de un proyecto
-export const createManualBackup = async (project) => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/backups/create', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({ project }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al crear el backup');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error:', error);
-    throw error;
-  }
-};
-
-// Función para limpiar backups antiguos manualmente
-export const cleanupOldBackups = async () => {
-  try {
-    const token = localStorage.getItem('adminToken');
-    const response = await fetch('https://portfolio-admin-server-76sn.onrender.com/api/admin/backups/cleanup', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Error al limpiar los backups');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error:', error);
-    throw error;
-  }
-};
-
-// NOTA: La generación del contenido de projects.js se hace en el servidor (server.js)
+export const cleanupOldBackups = () =>
+  request('/api/admin/backups/cleanup', { errorMessage: 'Error al limpiar los backups' });

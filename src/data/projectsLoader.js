@@ -1,8 +1,9 @@
-import React from 'react';
 import { projects as staticProjects } from './projects.js';
+import { parseProjects } from './parseProjects.js';
+import { ADMIN_SERVER_URL } from '../utils/config.js';
 
-// URL del servidor de administración en Render
-const ADMIN_SERVER_URL = 'https://portfolio-admin-server-76sn.onrender.com';
+// Demos incluidos en el build, por nombre de export
+const demos = Object.assign({}, ...Object.values(import.meta.glob('./demos/*.js', { eager: true })));
 
 // Cache para evitar múltiples peticiones
 let cachedProjects = null;
@@ -21,16 +22,9 @@ export const loadProjects = async (forceRefresh = false) => {
   }
 
   try {
-    console.log('DEBUG: Intentando cargar proyectos desde servidor...');
-    // Intentar cargar desde el servidor (endpoint público)
+    // Endpoint público. El parámetro t evita cualquier cache intermedia
     const response = await fetch(`${ADMIN_SERVER_URL}/api/projects?t=${Date.now()}`, {
-      method: 'GET',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0'
-      },
-      // Timeout de 8 segundos (un poco más para dar tiempo)
+      cache: 'no-store',
       signal: AbortSignal.timeout(8000)
     });
 
@@ -38,100 +32,17 @@ export const loadProjects = async (forceRefresh = false) => {
       throw new Error(`Error del servidor: ${response.status}`);
     }
 
-    // Obtener el código JavaScript del servidor
-    const jsCode = await response.text();
-    console.log('DEBUG: Código recibido del servidor, longitud:', jsCode.length);
-    
-    // Crear un módulo temporal para evaluar el código
-    const module = { exports: {} };
-    const exports = module.exports;
-    
-    // Evaluar el código JavaScript de manera segura
-    const evalCode = jsCode.replace(/import\s+.*?from\s+.*?;?\n?/g, ''); // Remover imports
-    const projectsMatch = evalCode.match(/export const projects = ({[\s\S]*?});/);
-    console.log('DEBUG: Match encontrado:', !!projectsMatch);
-    
-    if (projectsMatch) {
-      console.log('DEBUG: Cargando demos...');
-      // Usar los demos estáticos como fallback
-      const { cinevisionDemo } = await import('./demos/cinevision-demo');
-      const { crealabDemo } = await import('./demos/crealab-demo');  
-      const { portfolioDemo } = await import('./demos/portfolio-demo');
-      console.log('DEBUG: Demos cargados exitosamente');
-      
-      // Evaluar el código con el contexto de los demos
-      const projectsData = new Function('BASE', 'portfolioDemo', 'cinevisionDemo', 'crealabDemo', 'return ' + projectsMatch[1])(
-        '', // BASE vacío
-        portfolioDemo,
-        cinevisionDemo, 
-        crealabDemo
-      );
-      
-      console.log('DEBUG: Proyectos procesados:', {
-        web: projectsData.web?.length,
-        games: projectsData.games?.length
-      });
-      
-      // Actualizar cache
-      cachedProjects = projectsData;
-      lastFetchTime = Date.now();
-      
-      return projectsData;
-    } else {
-      throw new Error('No se pudo extraer los datos de proyectos del servidor');
-    }
-
+    cachedProjects = parseProjects(await response.text(), demos, import.meta.env.BASE_URL);
   } catch (error) {
     console.warn('ERROR CARGANDO DESDE SERVIDOR, USANDO FALLBACK ESTÁTICO:', error.message);
-    
-    // Usar proyectos estáticos como fallback solo si no hay cache
-    if (!cachedProjects) {
-      cachedProjects = staticProjects;
-      lastFetchTime = Date.now();
-      return staticProjects;
-    }
-    
+
     // Si hay cache, usarlo aunque sea viejo
-    return cachedProjects;
+    if (cachedProjects) return cachedProjects;
+    cachedProjects = staticProjects;
   }
-};
 
-/**
- * Hook para React que gestiona el estado de carga de proyectos
- * @returns {Object} { projects, loading, error, refresh }
- */
-export const useProjects = () => {
-  const [projects, setProjects] = React.useState(staticProjects);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState(null);
-
-  const loadProjectsData = async (forceRefresh = false) => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const projectsData = await loadProjects(forceRefresh);
-      setProjects(projectsData);
-    } catch (err) {
-      setError(err.message);
-      // En caso de error, mantener los proyectos estáticos
-      setProjects(staticProjects);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Cargar proyectos al montar el componente
-  React.useEffect(() => {
-    loadProjectsData();
-  }, []);
-
-  return {
-    projects,
-    loading,
-    error,
-    refresh: () => loadProjectsData(true)
-  };
+  lastFetchTime = Date.now();
+  return cachedProjects;
 };
 
 /**
@@ -141,18 +52,3 @@ export const invalidateProjectsCache = () => {
   cachedProjects = null;
   lastFetchTime = 0;
 };
-
-/**
- * Función para obtener el estado del cache
- */
-export const getCacheStatus = () => {
-  return {
-    hasCachedData: !!cachedProjects,
-    lastFetchTime,
-    cacheAge: Date.now() - lastFetchTime,
-    isExpired: (Date.now() - lastFetchTime) > CACHE_DURATION
-  };
-};
-
-// Exportar también los proyectos estáticos para compatibilidad
-export { staticProjects };

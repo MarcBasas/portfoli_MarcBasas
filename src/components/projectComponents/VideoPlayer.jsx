@@ -1,6 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { Play, Pause, Maximize2 } from 'lucide-react';
 import useIsMobile from '../../utils/UseIsMobile';
 import './VideoPlayer.css';
 
@@ -13,6 +12,7 @@ import './VideoPlayer.css';
 const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Video de Marc Basas' }) {
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
+  const progressBarRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(false);
@@ -159,9 +159,11 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
 
   // Progress bar handlers
   const handleProgressClick = (e) => {
-    const bar = e.target;
-    const rect = bar.getBoundingClientRect();
-    const x = e.touches ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
+    // Medir siempre la barra: al arrastrar, e.target es lo que haya bajo el cursor
+    const rect = progressBarRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const { clientX } = e.changedTouches ? e.changedTouches[0] : e;
+    const x = clientX - rect.left;
     const percent = Math.max(0, Math.min(1, x / rect.width));
     if (videoRef.current && videoRef.current.duration) {
       videoRef.current.currentTime = percent * videoRef.current.duration;
@@ -240,6 +242,7 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Vide
         {!error && (
           <>
             <div
+              ref={progressBarRef}
               className="video-progress-bar"
               onClick={handleProgressClick}
               onMouseDown={handleProgressMouseDown}
@@ -315,11 +318,6 @@ VideoPlayer.propTypes = {
   src: PropTypes.string.isRequired,
   poster: PropTypes.string,
   title: PropTypes.string,
-};
-
-VideoPlayer.defaultProps = {
-  poster: '',
-  title: 'Video de Marc Basas',
 };
 
 export default VideoPlayer;

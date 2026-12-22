@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import PropTypes from "prop-types";
@@ -12,12 +12,6 @@ import NotFoundPage from "./NotFoundPage";
 import "./ProjectPage.css";
 import useIsMobile from "../utils/UseIsMobile";
 import ExternalLinkIcon from "../components/ExternalLinkIcon";
-
-const componentModules = import.meta.glob("../components/projectComponents/*.{jsx,js}");
-
-const LoadingFallback = () => (
-  <div className="loading-fallback">Loading component…</div>
-);
 
 const ProjectLink = ({ url }) => (
   <a
@@ -155,7 +149,7 @@ const ProjectPage = () => {
                 <VideoPlayer src={project.video} poster={project.poster || project.previewImage} />
               )}
               {/* WEB DEMO */}
-              {project.category === "demo" && project.files && <LiveEditor project={stableProject} />}
+              {project.category === "demo" && typeof project.files === "object" && <LiveEditor project={stableProject} />}
               {/* GAMES: Constelations solo en escritorio, otros juegos igual que antes */}
               {((isConstelations && !isMobile) || (!isConstelations && project.url && project.slug && project.category !== "demo" && project.category !== "final")) && (
                 <GameFrame title={project.title} url={project.url} />
@@ -163,7 +157,7 @@ const ProjectPage = () => {
               {/* LINKS */}
               <div className="project-links-row">
                 {/* Juegos: solo enlace GitHub */}
-                {project.git && project.category === undefined && (
+                {project.git && (project.category === undefined || project.category === "games") && (
                   <ProjectGitLink git={project.git} />
                 )}
                 {/* Web final: solo enlace al sitio */}
