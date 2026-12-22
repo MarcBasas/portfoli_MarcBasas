@@ -1,19 +1,20 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { PATHS } from './config.js';
+import { ValidationError, toMediaPath } from './content.js';
 
 // Configuración del sistema de backup
 const BACKUP_CONFIG = {
   maxBackups: 10,           // Máximo número de backups a mantener
   maxFullBackups: 5,        // Máximo número de backups con archivos completos
-  backupDir: path.join(__dirname, '..', 'backups'),
-  projectsBackupDir: path.join(__dirname, '..', 'backups', 'projects'),
-  filesBackupDir: path.join(__dirname, '..', 'backups', 'files'),
-  compressedBackupDir: path.join(__dirname, '..', 'backups', 'compressed')
+  backupDir: PATHS.backups,
+  projectsBackupDir: path.join(PATHS.backups, 'projects'),
+  filesBackupDir: path.join(PATHS.backups, 'files'),
+  compressedBackupDir: path.join(PATHS.backups, 'compressed')
 };
+
+// El id forma parte de rutas que se leen y se borran: sin separadores ni puntos
+const isValidBackupId = (backupId) => /^[\w-]+$/.test(backupId);
 
 // Crear directorios de backup si no existen
 const initBackupDirs = async () => {
@@ -34,13 +35,6 @@ const initBackupDirs = async () => {
   }
 };
 
-// Generar nombre único para backup
-const generateBackupId = () => {
-  const now = new Date();
-  const timestamp = now.toISOString().replace(/[:.]/g, '-').slice(0, -5);
-  return `backup-${timestamp}`;
-};
-
 // Copiar archivo de forma segura
 const copyFile = async (src, dest) => {
   try {
@@ -54,18 +48,12 @@ const copyFile = async (src, dest) => {
   }
 };
 
-// Extraer path real de un string que puede tener BASE +
-const extractRealPath = (pathString) => {
-  if (!pathString) return '';
-  
-  if (pathString.includes('BASE + "')) {
-    return pathString.split('BASE + "')[1].replace(/"/g, '');
-  }
-  return pathString;
-};
-
 // Crear backup completo de un proyecto (metadatos + archivos)
-const createProjectBackup = async (projectData, backupId, operation = 'delete') => {
+const createProjectBackup = async (projectData, backupId, operation = 'delete', demo) => {
+  if (!isValidBackupId(backupId)) {
+    throw new ValidationError('El slug del proyecto no es válido');
+  }
+
   await initBackupDirs();
   
   const backupInfo = {
@@ -74,6 +62,8 @@ const createProjectBackup = async (projectData, backupId, operation = 'delete') 
     operation: operation, // 'delete', 'update', 'manual'
     project: {
       ...projectData,
+      // Guardar el nombre del demo, no su código: es lo que necesita projects.js
+      ...(demo && { files: demo.exportName }),
       originalFiles: {} // Guarda las rutas originales de los archivos
     },
     files: {
@@ -88,64 +78,30 @@ const createProjectBackup = async (projectData, backupId, operation = 'delete') 
 
   try {
     // Backup de archivos multimedia
-    const publicDir = path.join(__dirname, '..', '..', 'public');
-    const demosDir = path.join(__dirname, '..', '..', 'src', 'data', 'demos');
-    
-    // Backup imagen de preview
-    if (projectData.previewImage) {
-      const imagePath = extractRealPath(projectData.previewImage);
-      const srcPath = path.join(publicDir, imagePath);
-      const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, imagePath);
-      
-      if (await copyFile(srcPath, destPath)) {
-        backupInfo.files.images.push(imagePath);
-        backupInfo.project.originalFiles.previewImage = srcPath;
-      }
-    }
+    const media = [
+      ['previewImage', 'images'],
+      ['video', 'videos'],
+      ['poster', 'posters']
+    ];
+    for (const [field, group] of media) {
+      const mediaPath = toMediaPath(projectData[field]);
+      if (!mediaPath) continue;
 
-    // Backup video
-    if (projectData.video) {
-      const videoPath = extractRealPath(projectData.video);
-      const srcPath = path.join(publicDir, videoPath);
-      const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, videoPath);
-      
+      const srcPath = path.join(PATHS.public, mediaPath);
+      const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, mediaPath);
       if (await copyFile(srcPath, destPath)) {
-        backupInfo.files.videos.push(videoPath);
-        backupInfo.project.originalFiles.video = srcPath;
-      }
-    }
-
-    // Backup poster
-    if (projectData.poster) {
-      const posterPath = extractRealPath(projectData.poster);
-      const srcPath = path.join(publicDir, posterPath);
-      const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, posterPath);
-      
-      if (await copyFile(srcPath, destPath)) {
-        backupInfo.files.posters.push(posterPath);
-        backupInfo.project.originalFiles.poster = srcPath;
+        backupInfo.files[group].push(mediaPath);
+        backupInfo.project.originalFiles[field] = mediaPath;
       }
     }
 
     // Backup demo asociado
-    if (projectData.category === 'demo' || projectData.files) {
-      const slug = projectData.slug;
-      const possibleDemoFiles = [
-        `${slug}-demo.js`,
-        `${slug.replace(/-/g, '')}-demo.js`,
-        `${slug}Demo.js`,
-        `${slug.replace(/-/g, '')}Demo.js`
-      ];
-
-      for (const demoFile of possibleDemoFiles) {
-        const srcPath = path.join(demosDir, demoFile);
-        const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, 'demos', demoFile);
-        
-        if (await copyFile(srcPath, destPath)) {
-          backupInfo.files.demos.push(demoFile);
-          backupInfo.project.originalFiles.demo = srcPath;
-          break;
-        }
+    if (demo) {
+      const srcPath = path.join(PATHS.demos, demo.file);
+      const destPath = path.join(BACKUP_CONFIG.filesBackupDir, backupId, 'demos', demo.file);
+      if (await copyFile(srcPath, destPath)) {
+        backupInfo.files.demos.push(demo.file);
+        backupInfo.project.originalFiles.demo = demo.file;
       }
     }
 
@@ -235,13 +191,10 @@ const restoreProjectFromBackup = async (backupId) => {
     try {
       await fs.access(filesDir);
       
-      const publicDir = path.join(__dirname, '..', '..', 'public');
-      const demosDir = path.join(__dirname, '..', '..', 'src', 'data', 'demos');
-
       // Restaurar archivos multimedia
       for (const imagePath of backupData.files.images) {
         const srcPath = path.join(filesDir, imagePath);
-        const destPath = path.join(publicDir, imagePath);
+        const destPath = path.join(PATHS.public, imagePath);
         
         if (await copyFile(srcPath, destPath)) {
           filesRestored.images.push(imagePath);
@@ -250,7 +203,7 @@ const restoreProjectFromBackup = async (backupId) => {
 
       for (const videoPath of backupData.files.videos) {
         const srcPath = path.join(filesDir, videoPath);
-        const destPath = path.join(publicDir, videoPath);
+        const destPath = path.join(PATHS.public, videoPath);
         
         if (await copyFile(srcPath, destPath)) {
           filesRestored.videos.push(videoPath);
@@ -259,7 +212,7 @@ const restoreProjectFromBackup = async (backupId) => {
 
       for (const posterPath of backupData.files.posters) {
         const srcPath = path.join(filesDir, posterPath);
-        const destPath = path.join(publicDir, posterPath);
+        const destPath = path.join(PATHS.public, posterPath);
         
         if (await copyFile(srcPath, destPath)) {
           filesRestored.posters.push(posterPath);
@@ -268,7 +221,7 @@ const restoreProjectFromBackup = async (backupId) => {
 
       for (const demoFile of backupData.files.demos) {
         const srcPath = path.join(filesDir, 'demos', demoFile);
-        const destPath = path.join(demosDir, demoFile);
+        const destPath = path.join(PATHS.demos, demoFile);
         
         if (await copyFile(srcPath, destPath)) {
           filesRestored.demos.push(demoFile);
@@ -387,5 +340,5 @@ export {
   restoreProjectFromBackup,
   cleanupOldBackups,
   deleteBackup,
-  BACKUP_CONFIG
+  isValidBackupId
 };

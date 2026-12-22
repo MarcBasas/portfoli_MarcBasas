@@ -1,6 +1,3 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-
 async function checkServer() {
   try {
     console.log('\nVerificando estado del servidor...\n');

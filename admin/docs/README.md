@@ -21,7 +21,12 @@ El sistema de administración permite gestionar de forma completa los proyectos 
 ```
 admin/
 ├── server/
-│   ├── server.js          # Servidor Express principal
+│   ├── server.js          # Rutas, autenticación y uploads
+│   ├── content.js         # Validación y generación de projects.js
+│   ├── backup-manager.js  # Backups y restauración
+│   ├── config.js          # Rutas y variables de entorno
+│   ├── test/              # Tests de la API (npm test)
+│   ├── .env.example       # Plantilla de configuración
 │   ├── package.json       # Dependencias del servidor
 │   ├── Procfile           # Configuración para Render.com
 │   ├── render.yaml        # Configuración de despliegue
@@ -29,7 +34,7 @@ admin/
 ├── scripts/
 │   └── check-server.js     # Verificación de estado del servidor
 ├── docs/
-│   └── ADMIN_GUIDE.md     # Guía técnica detallada
+│   └── README.md          # Esta guía
 └── examples/
     └── ejemplo-demo.js     # Ejemplo de archivo demo
 ```
@@ -40,10 +45,11 @@ admin/
 ```bash
 # Desde la raíz del proyecto
 npm install
+npm --prefix admin/server install
 ```
 
 ### 2. Configuración del Servidor
-Crear archivo `.env` en `admin/server/`:
+Copiar `admin/server/.env.example` como `admin/server/.env` (está en `.gitignore`, no subirlo nunca):
 ```env
 ADMIN_PIN=tu-pin-secreto-aqui
 JWT_SECRET=tu-clave-secreta-muy-larga-aqui
@@ -298,7 +304,8 @@ export const projects = {
 - **PIN de administración:** Configurable en variables de entorno
 - **JWT Secret:** Clave secreta para firmar tokens
 - **Duración de sesión:** Configurable en horas
-- **CORS:** Configurado para localhost en desarrollo
+- **CORS:** Login y panel limitados a los orígenes de `ALLOWED_ORIGINS`
+- **Intentos de login:** Máximo 10 fallidos cada 15 minutos por IP
 
 ## Monitoreo y Debugging
 

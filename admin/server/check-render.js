@@ -63,7 +63,7 @@ for (const check of checks) {
     } else {
       console.log(`✅ ${check.name} - EXISTE`);
     }
-  } catch (error) {
+  } catch {
     if (check.required) {
       console.log(`❌ ${check.name} - NO ENCONTRADO`);
       allPassed = false;
@@ -90,4 +90,4 @@ if (allPassed) {
   console.log('\n⚠️  HAY PROBLEMAS QUE RESOLVER ANTES DEL DESPLIEGUE.');
 }
 
-console.log('\n📖 Para más información, consulta: admin/server/README.md');
+console.log('\n📖 Para más información, consulta: admin/docs/README.md');
