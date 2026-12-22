@@ -10,6 +10,7 @@ import Layout from "./components/ui/Layout";
 import Landing from "./pages/Landing";
 import ProjectPage from "./pages/ProjectPage";
 import About from "./pages/About";
+import Legal from "./pages/Legal";
 import NotFoundPage from "./pages/NotFoundPage";
 
 // Solo se descarga al entrar en el panel
@@ -37,6 +38,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             <Route path="/" element={<Landing />} />
             <Route path="/project/:slug" element={<ProjectPage />} />
             <Route path="/about" element={<About />} />
+            <Route path="/legal" element={<Legal />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

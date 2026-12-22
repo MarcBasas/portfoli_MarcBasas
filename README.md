@@ -493,6 +493,8 @@ const extractRealPath = (pathString) => {
 
 #### Image Optimization:
 - **WebP format** para las imágenes del portfolio
+- **Portadas verticales** para móvil en `public/img/portrait`, generadas por `scripts/portrait-images.js` antes de cada build
+- **Fuentes propias** en `public/fonts`, sin peticiones a Google
 
 #### JavaScript Optimization:
 - **Tree shaking** y minificación con Vite
@@ -522,6 +524,7 @@ Ver [Rutas, Sitemap y Pre-renderizado](#rutas-sitemap-y-pre-renderizado).
 
 ### Privacidad
 - **Google Analytics** solo se carga si el visitante acepta el aviso de cookies (`src/utils/analytics.js`); puede cambiar de opinión en *Contact > Cookie settings*
+- **Textos legales** en `/legal/` (`src/pages/Legal.jsx`): los datos del titular están al principio del archivo. Actualízalos si cambian los proveedores o las cookies
 
 ### Persistencia de los cambios del panel
 El disco de Render en el plan gratuito es efímero. Con la variable `PORTFOLIO_GITHUB_TOKEN`, cada guardado crea un commit en `master` con los proyectos, archivos y backups, y Render se redespliega con ellos. Sin ella, lo guardado desde el panel se pierde al reiniciar el servicio.

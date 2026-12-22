@@ -87,11 +87,12 @@
 }
 
 .tab-button:hover {
-  color: var(--color-menu);
+  background: var(--color-menu);
 }
 
 .tab-button.active {
-  color: var(--color-menu);
+  background: var(--color-menu);
+  color: var(--color-text);
 }
 
 /* Controles del editor */
@@ -121,11 +122,11 @@
 }
 
 .view-button:hover {
-  color: var(--color-menu);
+  background: var(--color-menu);
 }
 
 .view-button.active {
-  color: var(--color-menu);
+  background: var(--color-menu);
 }
 
 /* Botón externo */
@@ -139,7 +140,7 @@
 }
 
 .external-button:hover {
-  color: var(--color-menu);
+  background: var(--color-menu);
 }
 
 /* Contenedor del editor */

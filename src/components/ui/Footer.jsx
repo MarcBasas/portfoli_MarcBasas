@@ -124,6 +124,9 @@ const Footer = ({ onCookieSettings }) => {
               </a>
             </p>
             <p itemProp="description">Thanks for visiting!</p>
+            <Link to="/legal/" className="contact-legal" onClick={closeContact}>
+              Legal notice and privacy
+            </Link>
             <button
               type="button"
               className="contact-cookies"

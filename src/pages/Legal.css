@@ -1,0 +1,69 @@
+.legal-page {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-arimo);
+}
+
+/* En escritorio el body no se desplaza: lo hace la página */
+@media (min-width: 769px) {
+  .legal-page {
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+.legal-content {
+  max-width: 46rem;
+  padding: calc(11 * var(--grid-unit-h)) calc(2 * var(--grid-unit-w)) calc(14 * var(--grid-unit-h));
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.legal-content h1 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+}
+
+.legal-content h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.legal-content p,
+.legal-content li {
+  margin-bottom: 0.6rem;
+}
+
+.legal-content ul {
+  padding-left: 1.2rem;
+}
+
+.legal-content a {
+  color: inherit;
+}
+
+.legal-table {
+  overflow-x: auto;
+  margin-bottom: 0.6rem;
+}
+
+.legal-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.legal-table th,
+.legal-table td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--color-text);
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 768px) {
+  .legal-content {
+    padding-left: calc(4 * var(--grid-unit-w));
+    padding-right: calc(4 * var(--grid-unit-w));
+  }
+}

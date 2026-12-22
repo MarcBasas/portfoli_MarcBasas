@@ -23,7 +23,8 @@
   "reactSnap": {
     "source": "dist",
     "include": [
-      "/"
+      "/",
+      "/legal/"
     ],
     "skipThirdPartyRequests": true,
     "removeStyleTags": false,

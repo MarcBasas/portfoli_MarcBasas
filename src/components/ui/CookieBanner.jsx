@@ -1,4 +1,5 @@
 import PropTypes from "prop-types";
+import { Link } from "react-router-dom";
 import { saveConsent } from "../../utils/analytics";
 import "./CookieBanner.css";
 
@@ -17,9 +18,7 @@ const CookieBanner = ({ onClose }) => {
       <p>
         This site uses Google Analytics cookies to understand how it is visited. They are only
         set if you accept, and you can change your mind in Contact.{" "}
-        <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
-          How Google uses this data
-        </a>
+        <Link to="/legal/">Privacy policy</Link>
       </p>
       <div className="cookie-banner__actions">
         <button type="button" onClick={() => choose(false)}>Reject</button>

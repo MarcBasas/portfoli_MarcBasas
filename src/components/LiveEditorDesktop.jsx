@@ -27,6 +27,7 @@ const EditorTopBar = ({ activeTab, setActiveTab, onOpenInNewTab, viewMode, setVi
         <button
           key={tab}
           onClick={() => setActiveTab(tab)}
+          aria-pressed={activeTab === tab}
           className={`tab-button ${activeTab === tab ? "active" : ""}`}
         >
           {tab.toUpperCase()}
@@ -184,7 +185,7 @@ const LiveEditorDesktop = ({ project }) => {
     const initTimer = setTimeout(() => {
       initializedRef.current = true;
       
-      const createEditor = (initialCode, language, parentId, ref) => {
+      const createEditor = (initialCode, language, parentId, ref, label) => {
         const parentElement = document.getElementById(parentId);
         if (!parentElement) {
           console.error(`LiveEditor: parent element ${parentId} not found`);
@@ -201,6 +202,7 @@ const LiveEditorDesktop = ({ project }) => {
               basicSetup,
               language,
               baseTheme,
+              EditorView.contentAttributes.of({ "aria-label": label }),
               EditorView.updateListener.of((v) => {
                 if (v.docChanged) updateIframe();
               }),
@@ -211,9 +213,9 @@ const LiveEditorDesktop = ({ project }) => {
         ref.current = view;
       };
       
-      createEditor(project.files.html || '', html(), "html-editor", htmlRef);
-      createEditor(project.files.css || '', css(), "css-editor", cssRef);
-      createEditor(project.files.js || '', javascript(), "js-editor", jsRef);
+      createEditor(project.files.html || '', html(), "html-editor", htmlRef, "HTML code");
+      createEditor(project.files.css || '', css(), "css-editor", cssRef, "CSS code");
+      createEditor(project.files.js || '', javascript(), "js-editor", jsRef, "JavaScript code");
       
       setTimeout(updateIframe, 150);
     }, 50);

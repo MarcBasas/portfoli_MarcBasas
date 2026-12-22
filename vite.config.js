@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react(), sitemapPlugin({
     hostname: 'https://www.marcbasas.com',
     generateRobotsTxt: false, // Se usa public/robots.txt
-    dynamicRoutes: ['/about', ...[...projects.web, ...projects.games].map(({ slug }) => `/project/${slug}`)],
+    dynamicRoutes: ['/about', '/legal', ...[...projects.web, ...projects.games].map(({ slug }) => `/project/${slug}`)],
     exclude: ['/Admin1997', // El panel no se anuncia en el sitemap
         '/404',
         '/404.html',

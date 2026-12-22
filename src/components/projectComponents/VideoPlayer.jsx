@@ -193,6 +193,15 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Marc
     window.removeEventListener('touchend', handleProgressMouseUp);
   };
 
+  // Un control deslizante debe poder moverse también con el teclado
+  const handleProgressKeyDown = (e) => {
+    const video = videoRef.current;
+    const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    if (!step || !video?.duration) return;
+    e.preventDefault();
+    video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + step));
+  };
+
   const handleVideoError = () => {
     setError(true);
   };
@@ -245,9 +254,11 @@ const VideoPlayer = React.memo(function VideoPlayer({ src, poster, title = 'Marc
               className="video-progress-bar"
               onClick={handleProgressClick}
               onMouseDown={handleProgressMouseDown}
+              onKeyDown={handleProgressKeyDown}
               style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '4px', cursor: 'pointer', zIndex: 10 }}
               role="slider"
-              aria-valuenow={progress * 100}
+              aria-label="Video progress"
+              aria-valuenow={Math.round(progress * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
               tabIndex={0}
