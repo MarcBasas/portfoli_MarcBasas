@@ -25,6 +25,7 @@ import {
   deleteBackup,
   isValidBackupId
 } from './backup-manager.js';
+import { syncToGitHub } from './github-sync.js';
 
 const app = express();
 
@@ -178,6 +179,7 @@ const cleanupProjectFiles = async (projectData, demo, projects, demos, reference
     demos: [],
     posters: []
   };
+  const removed = []; // Rutas relativas a la raíz
 
   const remaining = [...projects.web, ...projects.games];
   const mediaInUse = new Set(
@@ -191,6 +193,7 @@ const cleanupProjectFiles = async (projectData, demo, projects, demos, reference
     try {
       await fs.unlink(filePath);
       cleanedFiles[group].push(path.basename(filePath));
+      removed.push(path.relative(PATHS.root, filePath).split(path.sep).join('/'));
     } catch (error) {
       console.log(`Archivo no eliminado: ${path.basename(filePath)} (${error.code})`);
     }
@@ -213,7 +216,7 @@ const cleanupProjectFiles = async (projectData, demo, projects, demos, reference
   }
 
   console.log('Limpieza completada:', cleanedFiles);
-  return cleanedFiles;
+  return { cleanedFiles, removed };
 };
 
 // ===== ENDPOINTS DE AUTENTICACIÓN =====
@@ -303,10 +306,13 @@ app.post('/api/admin/save-projects', async (req, res, next) => {
       message: 'Proyectos guardados correctamente'
     };
 
+    let removed = [];
     if (deletedProject) {
+      const cleanup = await cleanupProjectFiles(deletedProject, deletedDemo, projects, demos, references);
+      removed = cleanup.removed;
       response.cleanup = {
         performed: true,
-        files: await cleanupProjectFiles(deletedProject, deletedDemo, projects, demos, references)
+        files: cleanup.cleanedFiles
       };
       response.backup = {
         created: true,
@@ -316,6 +322,23 @@ app.post('/api/admin/save-projects', async (req, res, next) => {
       };
       await cleanupOldBackups();
     }
+
+    // Archivos que necesitan los proyectos guardados
+    const allProjects = [...projects.web, ...projects.games];
+    const media = allProjects.flatMap(({ previewImage, video, poster }) =>
+      [previewImage, video, poster].map(toMediaPath).filter(Boolean)
+    );
+    const usedDemos = allProjects.map((project) => findDemo(project, demos, references)).filter(Boolean);
+    response.sync = await syncToGitHub({
+      message: deletedProject
+        ? `Panel: eliminar ${String(deletedProject.title).slice(0, 80)}`
+        : 'Panel: guardar proyectos',
+      files: [
+        ...media.map((file) => `public/${file}`),
+        ...usedDemos.map(({ file }) => `src/data/demos/${file}`)
+      ],
+      removed
+    });
 
     res.json(response);
   } catch (error) {

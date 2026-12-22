@@ -5,6 +5,11 @@ import { saveProjectsToFile, uploadImage, uploadVideo, uploadDemo, listBackups, 
 import AdminLogin from "../components/AdminLogin";
 import "./AdminPage.css";
 
+// Aviso si el cambio está en el servidor pero no ha llegado al repositorio
+const syncWarning = (result) => result.sync?.ok === false
+  ? `\n\nATENCIÓ: no s'ha pogut desar a GitHub i es perdrà quan el servidor es reiniciï.\n${result.sync.error}`
+  : '';
+
 const AdminPage = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { projects, refreshAfterAdminChange } = useProjects();
@@ -283,14 +288,14 @@ const AdminPage = () => {
       }
       
       // Guardar los cambios
-      await saveProjectsToFile(updatedProjects);
+      const result = await saveProjectsToFile(updatedProjects);
       setProjectsData(updatedProjects);
       
       // Refrescar el contexto global usando la función específica para admin
       refreshAfterAdminChange();
       
       resetForm();
-      alert(editingProject ? 'Projecte actualitzat correctament' : 'Projecte afegit correctament');
+      alert((editingProject ? 'Projecte actualitzat correctament' : 'Projecte afegit correctament') + syncWarning(result));
     } catch (error) {
       alert('Error en desar el projecte: ' + error.message);
     }
@@ -340,7 +345,7 @@ const AdminPage = () => {
           message += `\nBackup creat: ${result.backup.backupId}`;
         }
         
-        alert(message);
+        alert(message + syncWarning(result));
       } catch (error) {
         alert('Error en eliminar el projecte: ' + error.message);
       }
@@ -373,17 +378,18 @@ const AdminPage = () => {
         const { project } = await restoreProjectFromBackup(backupId);
         delete project.originalFiles;
 
+        let warning = '';
         const allProjects = [...projectsData.web, ...projectsData.games];
         if (!allProjects.some(p => p.slug === project.slug)) {
           const type = ['final', 'demo'].includes(project.category) ? 'web' : 'games';
           if (allProjects.some(p => p.id === project.id)) project.id = generateId();
-          await saveProjectsToFile({ ...projectsData, [type]: [...projectsData[type], project] });
+          warning = syncWarning(await saveProjectsToFile({ ...projectsData, [type]: [...projectsData[type], project] }));
         }
         
         // Refrescar proyectos desde el contexto para obtener la versión actualizada
         await refreshAfterAdminChange();
         
-        alert(`Projecte "${projectTitle}" restaurat correctament`);
+        alert(`Projecte "${projectTitle}" restaurat correctament${warning}`);
         setShowBackupModal(false);
       } catch (error) {
         alert('Error restaurant el backup: ' + error.message);

@@ -29,7 +29,6 @@ dist-ssr
 !.env.example
 
 # Datos generados por el servidor de administración
-admin/backups/
 src/data/projects.js.tmp
 
 # Exportaciones privadas (Cloudflare, zonas DNS)
