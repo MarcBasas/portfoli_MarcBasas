@@ -71,6 +71,7 @@ marco-portfoli/
 │   │   ├── server.js            # Rutas, autenticación y uploads
 │   │   ├── content.js           # Validación y generación de projects.js
 │   │   ├── backup-manager.js    # Backups y restauración
+│   │   ├── github-sync.js       # Guarda los cambios en GitHub
 │   │   ├── config.js            # Rutas y variables de entorno
 │   │   ├── test/                # Tests de la API
 │   │   ├── .env.example         # Plantilla de configuración
@@ -519,8 +520,15 @@ Ver [Rutas, Sitemap y Pre-renderizado](#rutas-sitemap-y-pre-renderizado).
 - **Rutas** de archivos y backups validadas contra path traversal
 - **Errores** internos solo en los logs, no en la respuesta
 
-### Limitación conocida
-El disco de Render en el plan gratuito es efímero: lo guardado desde el panel se pierde al reiniciar o redesplegar el servicio. Para conservarlo, usa un disco persistente (variable `CONTENT_ROOT`) o traslada los cambios al repositorio.
+### Privacidad
+- **Google Analytics** solo se carga si el visitante acepta el aviso de cookies (`src/utils/analytics.js`); puede cambiar de opinión en *Contact > Cookie settings*
+
+### Persistencia de los cambios del panel
+El disco de Render en el plan gratuito es efímero. Con la variable `PORTFOLIO_GITHUB_TOKEN`, cada guardado crea un commit en `master` con los proyectos, archivos y backups, y Render se redespliega con ellos. Sin ella, lo guardado desde el panel se pierde al reiniciar el servicio.
+
+El token se crea en GitHub (*Settings > Developer settings > Fine-grained tokens*), limitado a este repositorio y con el permiso *Contents: Read and write*. Si `projects.js` se ha editado en el repositorio y el servidor aún no tiene esa versión, el panel avisa en lugar de sobrescribirla.
+
+Después de cambios hechos desde el panel, ejecuta `git pull` antes de seguir trabajando en local.
 
 ---
 
