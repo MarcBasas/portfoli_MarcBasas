@@ -15,12 +15,32 @@
 
 ---
 
+## Puesta en Marcha
+
+Requiere Node.js 20 o superior.
+
+```bash
+npm install                        # Frontend
+npm --prefix admin/server install  # Servidor de administración
+npm run dev                        # http://localhost:5173
+```
+
+El panel usa por defecto el servidor de producción. Para trabajar con uno local:
+
+1. Copia `admin/server/.env.example` como `admin/server/.env` y define `ADMIN_PIN` y `JWT_SECRET`.
+2. Crea `.env.local` en la raíz con `VITE_ADMIN_SERVER_URL=http://localhost:3001`.
+3. Ejecuta `npm run admin-server` y, en otra terminal, `npm run dev`.
+
+Los archivos `.env` están en `.gitignore` y **nunca** deben subirse al repositorio.
+
+---
+
 ## Arquitectura del Sistema
 
 ### Stack Tecnológico
 
 #### Frontend
-- **React 19** - Librería principal. Se recomienda usar React 18 por compatibilidad con dependencias
+- **React 19** - Librería principal (`react-helmet-async` declara React 18; se resuelve con `overrides` en `package.json`)
 - **Vite 6.2** - Build tool y dev server
 - **React Router DOM 7.5** - Enrutamiento SPA
 - **React Helmet Async** - Gestión de meta tags
@@ -29,9 +49,11 @@
 - **Bootstrap 5** - Componentes UI selectivos
 
 #### Backend (Administración)
-- **Node.js 18+** - Runtime
+- **Node.js 20+** - Runtime
 - **Express 4.18** - Framework web
-- **Multer 2.0** - Upload de archivos
+- **Multer 2** - Upload de archivos
+- **Acorn** - Validación de demos sin ejecutarlos
+- **express-rate-limit** - Límite de intentos de login
 - **CORS 2.8** - Cross-origin requests
 
 #### DevOps & Deployment
@@ -39,6 +61,7 @@
 - **React-snap** - Pre-renderizado estático
 - **Vite-plugin-sitemap** - Generación automática de sitemap
 - **ESLint** - Linting de código
+- **GitHub Actions** - Lint, build y tests en cada push
 
 ### Estructura de Directorios
 
@@ -46,12 +69,17 @@
 marco-portfoli/
 ├── admin/                       # Sistema de administración
 │   ├── server/                  # Backend Express
-│   │   ├── server.js            # Servidor principal
+│   │   ├── server.js            # Rutas, autenticación y uploads
+│   │   ├── content.js           # Validación y generación de projects.js
+│   │   ├── backup-manager.js    # Backups y restauración
+│   │   ├── config.js            # Rutas y variables de entorno
+│   │   ├── test/                # Tests de la API
+│   │   ├── .env.example         # Plantilla de configuración
 │   │   └── package.json         # Deps del servidor
 │   ├── scripts/                 # Scripts utilitarios
 │   │   └── check-server.js      # Health check
 │   ├── docs/                    # Documentación
-│   │   └── ADMIN_GUIDE.md       # Guía técnica
+│   │   └── README.md            # Guía técnica
 │   └── examples/                # Archivos de ejemplo
 │       └── ejemplo-demo.js      # Template demo
 ├── public/                      # Assets estáticos
@@ -85,7 +113,7 @@ marco-portfoli/
 │   └── main.jsx                 # Punto de entrada React
 ├── package.json                 # Dependencias y scripts
 ├── vite.config.js               # Configuración Vite
-└── TECHNICAL_DOCUMENTATION.md   # Este archivo
+└── README.md                    # Este archivo
 ```
 
 ---
@@ -254,12 +282,20 @@ export const projects = {
 
 #### API Endpoints:
 ```javascript
-GET  /api/health                  // Health check
-POST /api/admin/save-projects     // Guardar proyectos + cleanup
-POST /api/admin/upload-image      // Upload imágenes (10MB max)
-POST /api/admin/upload-video      // Upload videos (100MB max)
-POST /api/admin/upload-demo       // Upload demos JS (5MB max)
-GET  /api/admin/demos            // Listar demos disponibles
+GET    /api/health                      // Health check
+GET    /api/projects                    // projects.js actual (público)
+POST   /api/auth/login                  // Login con PIN (máx. 10 fallos cada 15 min)
+POST   /api/auth/validate               // Validar token
+// Con token de sesión:
+POST   /api/admin/save-projects         // Guardar proyectos + backup y limpieza
+POST   /api/admin/upload-image          // Upload imágenes (10MB max)
+POST   /api/admin/upload-video          // Upload videos (100MB max)
+POST   /api/admin/upload-demo           // Upload demos JS (5MB max)
+GET    /api/admin/backups               // Listar backups
+POST   /api/admin/backups/create        // Backup manual
+POST   /api/admin/backups/cleanup       // Eliminar backups antiguos
+POST   /api/admin/backups/:id/restore   // Restaurar un backup
+DELETE /api/admin/backups/:id           // Eliminar un backup
 ```
 
 #### Validaciones de upload:
@@ -351,10 +387,12 @@ const extractRealPath = (pathString) => {
 {
   "scripts": {
     "dev": "vite",                    // Dev server
-    "admin-server": "node admin/server/server.js",  // Backend
-    "admin-dev": "nodemon admin/server/server.js",  // Backend con reload
-    "check-server": "node admin/scripts/check-server.js", // Health check
-    "build": "vite build && copy dist\\index.html dist\\404.html", // Build + SPA fallback
+    "admin-server": "...",            // Backend
+    "admin-dev": "...",               // Backend con reload
+    "check-server": "...",            // Health check
+    "lint": "eslint .",               // Linting
+    "test": "...",                    // Tests del backend
+    "build": "...",                   // Build + 404.html (SPA fallback)
     "postbuild": "react-snap",        // Pre-renderizado
     "deploy": "gh-pages -d dist"      // Deploy a GitHub Pages
   }
@@ -404,7 +442,7 @@ export default defineConfig({
 - **404.html** idéntico a index.html para SPA routing
 - **Static assets** optimizados automáticamente
 - **Pre-rendered pages** para mejor SEO
-- **Automatic deployments** en push a master
+- **Despliegue manual** con `npm run deploy` (publica `dist` en la rama `gh-pages`)
 
 ---
 
@@ -481,21 +519,13 @@ export default defineConfig({
 ### Optimizaciones de Performance
 
 #### Code Splitting:
-- **Lazy loading** de páginas con React.lazy()
-- **Dynamic imports** para componentes pesados
-- **Chunk optimization** en Vite build
+- **React.lazy()** para el editor de demos (CodeMirror solo se descarga en escritorio)
 
 #### Image Optimization:
-- **WebP format** para todas las imágenes
-- **Responsive images** con srcset
-- **Lazy loading** con Intersection Observer
-- **Preload** de imágenes críticas
+- **WebP format** para las imágenes del portfolio
 
 #### JavaScript Optimization:
-- **Tree shaking** automático con Vite
-- **Bundle analysis** con rollup-plugin-analyzer
-- **Code minification** en production
-- **Legacy support** con @vitejs/plugin-legacy
+- **Tree shaking** y minificación con Vite
 
 ### Sitemap Dinámico
 
@@ -510,57 +540,36 @@ dynamicRoutes: ["/about"]
 
 ## Seguridad
 
-### Frontend Security
+### Frontend
+- **Proyectos remotos como datos**: `src/data/parseProjects.js` interpreta la respuesta del servidor sin ejecutarla
+- **Sandbox** en el iframe de los juegos
+- **Panel** en `/Admin1997`: la ruta no es un secreto; la protección es el login
 
-#### CSP Headers (via meta):
-```html
-<meta http-equiv="Content-Security-Policy" 
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'">
-```
+### Backend
+- **Login con PIN** comparado en tiempo constante y con límite de intentos por IP
+- **Sesiones JWT** (HS256) con caducidad; todas las rutas `/api/admin` exigen token
+- **CORS** restringido a `ALLOWED_ORIGINS` en login y panel
+- **Uploads** limitados por extensión, tipo MIME y tamaño
+- **Demos** analizados con Acorn: nunca se ejecutan en el servidor
+- **Datos de proyectos** validados y escapados antes de generar `projects.js`
+- **Rutas** de archivos y backups validadas contra path traversal
+- **Errores** internos solo en los logs, no en la respuesta
 
-#### Sanitización:
-- **DOMPurify** para contenido user-generated
-- **Escape HTML** en demos dinámicos
-- **Validation** de slugs y parámetros
-
-### Backend Security
-
-#### File Upload Security:
-```javascript
-// Validaciones múltiples
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif|webp|avif/;
-  const extname = allowedTypes.test(path.extname(file.originalname));
-  const mimetype = allowedTypes.test(file.mimetype);
-  
-  if (extname && mimetype) {
-    return cb(null, true);
-  } else {
-    cb(new Error('Solo se permiten archivos de imagen válidos'));
-  }
-};
-```
-
-#### Path Security:
-- **Path traversal protection** con path.resolve()
-- **File existence verification** antes de delete
-- **Sandbox** para demo execution en iframe
-
-### Admin Panel Security
-
-#### Access Control:
-- **Ruta obscura** `/Admin1997` (security by obscurity)
-- **Local-only access** (no remote admin)
-- **Session-less** (stateless operations)
-
-#### Input Validation:
-- **Client-side validation** en tiempo real
-- **Server-side sanitization** de inputs
-- **File type verification** antes de upload
+### Limitación conocida
+El disco de Render en el plan gratuito es efímero: lo guardado desde el panel se pierde al reiniciar o redesplegar el servicio. Para conservarlo, usa un disco persistente (variable `CONTENT_ROOT`) o traslada los cambios al repositorio.
 
 ---
 
 ## Testing Strategy
+
+### Tests Automáticos
+
+```bash
+npm run lint   # ESLint
+npm test       # Tests de la API de administración (node --test)
+```
+
+GitHub Actions ejecuta ambos y el build en cada push (`.github/workflows/ci.yml`).
 
 ### Development Testing
 
